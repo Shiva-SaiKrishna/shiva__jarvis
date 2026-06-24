@@ -4,52 +4,45 @@ import {
   IndianRupee,
   Laptop,
   Monitor,
-  Gamepad2,
-  Cpu,
   Printer,
-  MousePointer2,
-  Battery,
   Camera,
+  Network
 } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
 const categories = [
-  { name: "Cash Counters", icon: IndianRupee, href: "/products#cash-counters" },
   { name: "Laptops", icon: Laptop, href: "/products#laptops" },
   { name: "Desktops", icon: Monitor, href: "/products#desktops" },
-  { name: "Gaming Setup", icon: Gamepad2, href: "/products#gaming-setup" },
-  { name: "Imported Laptops", icon: Cpu, href: "/products#imported-laptops" },
-  { name: "Printers & Toners", icon: Printer, href: "/products#printers" },
-  {
-    name: "Laptop Accessories",
-    icon: MousePointer2,
-    href: "/products#laptop-accessories",
-  },
-  { name: "UPS Backups", icon: Battery, href: "/products#ups-backups" },
-  { name: "CCTV Cameras", icon: Camera, href: "/products#cctv-cameras" },
+  { name: "Printers", icon: Printer, href: "/products#printers" },
+  { name: "Money Counters", icon: IndianRupee, href: "/products#cash-counters" },
+  { name: "CCTV", icon: Camera, href: "/products#cctv-cameras" },
+  { name: "Networking", icon: Network, href: "/products#networking" },
 ];
 
 export default function Categories() {
   return (
-    <section className="bg-white border-b border-gray-200 py-8">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-0 border border-gray-200 divide-x divide-y divide-gray-200">
+    <section className="py-8 bg-white">
+      <div className="container">
+        <div className="text-center mb-8">
+          <h2 className="mb-2">Product Categories</h2>
+          <p style={{ color: 'var(--color-gray-800)' }}>Explore our enterprise-grade IT and security solutions.</p>
+        </div>
+        <div className="grid-12 md:grid-cols-3 lg:grid-cols-6 gap-6">
           {categories.map((cat, idx) => (
             <motion.div
               key={cat.name}
               initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.05 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: idx * 0.1 }}
+              className="card flex flex-col items-center justify-center p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group cursor-pointer text-center"
             >
-              <Link
-                className="flex flex-col items-center gap-3 p-6 text-center hover:bg-[#e8f0fe] group transition-colors h-full"
-                href={cat.href}
-              >
-                <div className="text-[#0050d1] group-hover:scale-110 transition-transform">
+              <Link href={cat.href} className="flex flex-col items-center gap-4 w-full h-full">
+                <div className="text-[var(--color-blue-500)] group-hover:scale-110 transition-transform p-4 bg-[var(--color-blue-50)] rounded-full">
                   <cat.icon className="w-8 h-8" />
                 </div>
-                <span className="text-xs font-bold text-gray-700 group-hover:text-[#0050d1] transition-colors leading-tight">
+                <span className="font-bold text-[var(--color-gray-900)] group-hover:text-[var(--color-blue-500)] transition-colors">
                   {cat.name}
                 </span>
               </Link>

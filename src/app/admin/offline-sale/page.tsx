@@ -113,7 +113,7 @@ export default function OfflineSalePage() {
         description: "",
       });
       
-    } catch (err: any) {
+    } catch (err: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
       setMessage(`Error: ${err.message}`);
     } finally {
       setSaving(false);

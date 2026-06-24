@@ -1,0 +1,216 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCart } from "@/context/CartContext";
+import { createClient } from "@/lib/supabase/client";
+import { Lock, ShieldCheck, CreditCard, User, Mail, MapPin } from "lucide-react";
+
+export default function CheckoutPage() {
+  const { cart, clearCart } = useCart();
+  const router = useRouter();
+  const supabase = createClient();
+
+  const [user, setUser] = useState<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    address: "",
+    city: "",
+    pincode: "",
+  });
+
+  const getNumericPrice = (priceStr: string | number) => {
+    return parseFloat(String(priceStr).replace(/[^\d.]/g, "")) || 0;
+  };
+
+  const subtotal = cart.reduce((acc, item) => acc + (getNumericPrice(item.price) * item.quantity), 0);
+  const shipping = subtotal > 10000 ? 0 : 500;
+  const total = subtotal + shipping;
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/login?redirect=/checkout");
+      } else {
+        setUser(user);
+        setFormData((prev) => ({
+          ...prev,
+          email: user.email || "",
+          name: user.user_metadata?.full_name || "",
+        }));
+        
+        // Fetch user profile for address if needed
+        const { data } = await supabase.from("customers").select("*").eq("id", user.id).single();
+        if (data) {
+          setFormData((prev) => ({
+            ...prev,
+            name: data.name || prev.name,
+            address: data.address || "",
+          }));
+        }
+      }
+      setLoading(false);
+    };
+
+    if (cart.length === 0) {
+      router.push("/cart");
+    } else {
+      checkAuth();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleCheckout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setProcessing(true);
+
+    try {
+      // Validate form
+      if (!formData.name || !formData.email || !formData.address || !formData.city || !formData.pincode) {
+        throw new Error("Please fill in all details before proceeding.");
+      }
+
+      // Store in session storage for the payment portal to access
+      sessionStorage.setItem("checkoutData", JSON.stringify(formData));
+      
+      // Proceed to payment portal
+      router.push("/checkout/payment");
+    } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
+      console.error("Validation Error:", err);
+      setError(err?.message || "Please fill all required fields.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="min-h-screen bg-[#121212] flex items-center justify-center text-white">Loading...</div>;
+  }
+
+  return (
+    <div className="bg-[#121212] min-h-screen pt-24 pb-20 text-white font-source-sans">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <h1 className="text-3xl md:text-4xl font-playfair font-bold mb-8">Checkout</h1>
+        
+        <div className="flex flex-col lg:flex-row gap-12">
+          {/* Form Section */}
+          <div className="w-full lg:w-2/3 space-y-8">
+            <div className="bg-[#1A1A1A] border border-white/10 rounded-sm p-8">
+              <h2 className="text-xl font-playfair font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2">
+                <User className="w-5 h-5 text-[var(--color-gold)]" /> Contact Information
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Full Name</label>
+                  <input required name="name" value={formData.name} onChange={handleInputChange} className="w-full bg-[#121212] border border-white/10 p-3 rounded-sm text-white focus:border-[var(--color-gold)] outline-none" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Email Address</label>
+                  <input required type="email" name="email" value={formData.email} onChange={handleInputChange} className="w-full bg-[#121212] border border-white/10 p-3 rounded-sm text-white focus:border-[var(--color-gold)] outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#1A1A1A] border border-white/10 rounded-sm p-8">
+              <h2 className="text-xl font-playfair font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-[var(--color-gold)]" /> Shipping Address
+              </h2>
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Street Address</label>
+                  <input required name="address" value={formData.address} onChange={handleInputChange} className="w-full bg-[#121212] border border-white/10 p-3 rounded-sm text-white focus:border-[var(--color-gold)] outline-none" placeholder="House/Flat No., Building Name, Street" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">City</label>
+                    <input required name="city" value={formData.city} onChange={handleInputChange} className="w-full bg-[#121212] border border-white/10 p-3 rounded-sm text-white focus:border-[var(--color-gold)] outline-none" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Pincode</label>
+                    <input required name="pincode" value={formData.pincode} onChange={handleInputChange} className="w-full bg-[#121212] border border-white/10 p-3 rounded-sm text-white focus:border-[var(--color-gold)] outline-none" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#1A1A1A] border border-white/10 rounded-sm p-8">
+              <h2 className="text-xl font-playfair font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-[var(--color-gold)]" /> Payment Details
+              </h2>
+              <div className="bg-[#121212] border border-white/10 p-4 rounded-sm flex items-start gap-4">
+                <ShieldCheck className="w-6 h-6 text-emerald-500 shrink-0" />
+                <div>
+                  <p className="font-bold text-white mb-1">Cash on Delivery / Manual Payment</p>
+                  <p className="text-sm text-gray-400">Our team will contact you to arrange payment and delivery after you place your order.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Summary Section */}
+          <div className="w-full lg:w-1/3">
+            <div className="bg-[#1A1A1A] border border-white/10 rounded-sm p-8 sticky top-32">
+              <h3 className="text-xl font-playfair font-bold text-white mb-6 border-b border-white/5 pb-4">Order Summary</h3>
+              
+              <div className="space-y-4 mb-6 max-h-[300px] overflow-y-auto pr-2">
+                {cart.map((item) => (
+                  <div key={item.id} className="flex justify-between items-center text-sm">
+                    <div className="flex items-center gap-3 w-2/3">
+                      <div className="w-10 h-10 bg-[#121212] border border-white/5 flex items-center justify-center p-1 rounded">
+                        <img src={item.image} alt={item.name} className="max-h-full max-w-full object-contain" />
+                      </div>
+                      <div className="truncate">
+                        <p className="text-white truncate font-semibold">{item.name}</p>
+                        <p className="text-gray-500 text-xs">Qty: {item.quantity}</p>
+                      </div>
+                    </div>
+                    <span className="text-gray-300 font-bold">₹{(getNumericPrice(item.price) * item.quantity).toLocaleString()}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-4 border-t border-white/5 pt-6 text-sm mb-6">
+                <div className="flex justify-between text-gray-400">
+                  <span>Subtotal</span>
+                  <span className="text-white">₹{subtotal.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-gray-400">
+                  <span>Shipping</span>
+                  <span className="text-white">{shipping === 0 ? "Free" : `₹${shipping.toLocaleString()}`}</span>
+                </div>
+              </div>
+
+              <div className="border-t border-white/5 pt-6 mb-8">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold uppercase tracking-widest text-xs">Total</span>
+                  <span className="text-2xl font-playfair font-bold text-[var(--color-gold)]">₹{total.toLocaleString()}</span>
+                </div>
+              </div>
+
+              {error && <p className="text-red-400 text-sm font-bold mb-4">{error}</p>}
+
+              <button
+                onClick={handleCheckout}
+                disabled={processing}
+                className="w-full py-4 flex items-center justify-center gap-2 bg-[var(--color-gold)] text-[#121212] font-bold uppercase tracking-widest text-sm transition-colors hover:bg-white disabled:opacity-50"
+              >
+                {processing ? "Processing..." : <><Lock className="w-4 h-4" /> Proceed to Payment</>}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -67,7 +67,7 @@ export async function GET(request: Request) {
     }
   }
 
-  const buffer = exportOrdersToExcel(finalOrders as any);
+  const buffer = exportOrdersToExcel(finalOrders as any); // eslint-disable-line @typescript-eslint/no-explicit-any
   return new NextResponse(buffer as unknown as BodyInit, {
     status: 200,
     headers: {

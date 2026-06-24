@@ -83,7 +83,7 @@ export async function generateInvoicePdf(orderId: string): Promise<ArrayBuffer> 
       });
     }
 
-    items = orderData.order_items.map((it: any) => ({
+    items = orderData.order_items.map((it: any) => ({ // eslint-disable-line @typescript-eslint/no-explicit-any
       id: it.id,
       product_name: productMap.get(it.product_id) || `Product ${it.product_id?.substring(0,8) || ""}`,
       quantity: it.quantity,

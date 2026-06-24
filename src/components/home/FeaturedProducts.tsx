@@ -68,12 +68,13 @@ const defaultProducts = [
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { m } from "framer-motion";
 
 export default function FeaturedProducts() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const { addToCart } = useCart();
   const router = useRouter();
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]); // eslint-disable-line @typescript-eslint/no-explicit-any
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -125,7 +126,7 @@ export default function FeaturedProducts() {
         } else {
           setProducts(defaultProducts);
         }
-      } catch (err) {
+      } catch {
         setProducts(defaultProducts);
       }
     };
@@ -148,30 +149,26 @@ export default function FeaturedProducts() {
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-end justify-between mb-10">
           <div>
-            <p className="text-[10px] font-black text-[#0050d1] uppercase tracking-[0.3em] mb-2">
-              Curated Collection
-            </p>
-            <h2 className="text-3xl md:text-4xl font-black text-[#1a1a1a] uppercase tracking-tighter italic">
-              Featured Products
-            </h2>
+            <h2 className="mb-2">Featured Products</h2>
+            <p style={{ color: 'var(--color-gray-800)' }}>Top-tier IT and cash handling solutions for your business.</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="hidden md:flex gap-2 mr-4">
               <button
                 onClick={() => scroll("left")}
-                className="w-10 h-10 border border-gray-200 flex items-center justify-center hover:bg-[#0050d1] hover:text-white transition-all"
+                className="w-10 h-10 border border-gray-200 flex items-center justify-center hover:bg-[var(--color-blue-50)] hover:text-[var(--color-blue-500)] transition-all rounded-sm"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 onClick={() => scroll("right")}
-                className="w-10 h-10 border border-gray-200 flex items-center justify-center hover:bg-[#0050d1] hover:text-white transition-all"
+                className="w-10 h-10 border border-gray-200 flex items-center justify-center hover:bg-[var(--color-blue-50)] hover:text-[var(--color-blue-500)] transition-all rounded-sm"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
             <Link
-              className="text-xs font-black text-[#0050d1] uppercase tracking-widest hover:underline flex items-center gap-2"
+              className="text-sm font-bold text-[var(--color-blue-500)] hover:underline flex items-center gap-2"
               href="/products"
             >
               Explore Store <ArrowRight className="w-4 h-4" />
@@ -184,9 +181,11 @@ export default function FeaturedProducts() {
           className="flex overflow-x-auto gap-px bg-gray-200 border border-gray-200 hide-scrollbar snap-x snap-mandatory"
         >
           {products.map((product) => (
-            <div
+            <m.div
               key={product.id}
-              className="group bg-white relative flex flex-col min-w-[280px] md:min-w-[320px] flex-shrink-0 snap-start"
+              whileHover={{ y: -4 }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              className="product-card group flex-shrink-0 snap-start min-w-[280px] md:min-w-[320px]"
             >
               {product.tag && (
                 <div
@@ -208,12 +207,13 @@ export default function FeaturedProducts() {
                     fill
                     sizes="(max-width: 768px) 300px, 400px"
                     className="object-contain"
+                    priority={product.id === 1 || product.id === 2 || product.id === 3}
                   />
                 </div>
                 <div className="absolute inset-0 bg-[#0050d1]/0 group-hover:bg-[#0050d1]/5 transition-colors duration-500"></div>
               </Link>
 
-              <div className="p-6 flex flex-col flex-grow">
+              <div className="product-card-content">
                 <div className="flex items-center gap-1 mb-3">
                   {[...Array(5)].map((_, i) => (
                     <Star
@@ -221,12 +221,12 @@ export default function FeaturedProducts() {
                       className="w-3 h-3 fill-[#f5a623] text-[#f5a623]"
                     />
                   ))}
-                  <span className="text-[10px] text-gray-400 ml-1 font-bold">
+                  <span className="text-[10px] text-gray-500 ml-1 font-bold">
                     ({product.rating})
                   </span>
                 </div>
 
-                <h3 className="text-[15px] font-black text-[#1a1a1a] mb-3 leading-snug group-hover:text-[#0050d1] transition-colors uppercase tracking-tight">
+                <h3 className="product-title group-hover:text-[var(--color-blue-500)] transition-colors">
                   {product.name}
                 </h3>
 
@@ -244,39 +244,43 @@ export default function FeaturedProducts() {
 
                 <div className="flex flex-col gap-3 mt-auto">
                   <div className="flex items-center justify-between">
-                    <span className="text-lg font-black text-[#0050d1]">
+                    <span className="product-price mb-0 mt-0 text-[var(--color-blue-500)]">
                       {product.price}
                     </span>
                     <Link
-                      className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-[#0050d1] flex items-center gap-1 transition-colors"
+                      className="text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-[#0050d1] flex items-center gap-1 transition-colors"
                       href="/contact"
                     >
                       Details <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
                   <div className="grid grid-cols-2 gap-2 mt-2">
-                    <button
+                    <m.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() =>
                         addToCart({ ...product, image_url: product.image })
                       }
-                      className="text-[10px] font-black border border-gray-200 py-2.5 hover:bg-gray-50 transition-colors uppercase flex items-center justify-center gap-1.5"
+                      className="btn btn-secondary py-2 flex-grow flex items-center justify-center gap-1.5"
                     >
-                      <ShoppingCart className="w-3 h-3 text-[#0050d1]" />
-                      <span className="text-gray-800">Add to Cart</span>
-                    </button>
-                    <button
+                      <ShoppingCart className="w-4 h-4" />
+                      <span>Add</span>
+                    </m.button>
+                    <m.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => {
                         addToCart({ ...product, image_url: product.image });
                         router.push("/cart");
                       }}
-                      className="text-[10px] font-black bg-[#1a1a1a] text-white py-2.5 hover:bg-[#0050d1] transition-colors uppercase"
+                      className="btn btn-primary py-2 flex-grow"
                     >
                       Buy Now
-                    </button>
+                    </m.button>
                   </div>
                 </div>
               </div>
-            </div>
+            </m.div>
           ))}
         </div>
       </div>

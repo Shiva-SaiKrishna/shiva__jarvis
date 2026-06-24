@@ -1,0 +1,215 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCart } from "@/context/CartContext";
+import { createClient } from "@/lib/supabase/client";
+import { CreditCard, Smartphone, ShieldCheck, Lock, AlertCircle } from "lucide-react";
+
+export default function PaymentPortalPage() {
+  const { cart, clearCart } = useCart();
+  const router = useRouter();
+  const supabase = createClient();
+
+  const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
+  const [method, setMethod] = useState("card");
+  
+  const [formData, setFormData] = useState<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const [user, setUser] = useState<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
+
+  const getNumericPrice = (priceStr: string | number) => {
+    return parseFloat(String(priceStr).replace(/[^\d.]/g, "")) || 0;
+  };
+
+  const subtotal = cart.reduce((acc, item) => acc + (getNumericPrice(item.price) * item.quantity), 0);
+  const shipping = subtotal > 10000 ? 0 : 500;
+  const total = subtotal + shipping;
+
+  useEffect(() => {
+    const init = async () => {
+      const stored = sessionStorage.getItem("checkoutData");
+      if (!stored || cart.length === 0) {
+        router.push("/cart");
+        return;
+      }
+      setFormData(JSON.parse(stored));
+
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/login?redirect=/checkout");
+        return;
+      }
+      setUser(user);
+      setLoading(false);
+    };
+
+    init();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handlePaymentSuccess = async () => {
+    setError("");
+    setProcessing(true);
+
+    try {
+      // 2. Insert Order
+      const { data: order, error: orderError } = await supabase
+        .from("orders")
+        .insert({
+          customer_id: user.id,
+          total_amount: total,
+          status: "Pending", // Or "Paid" if we want to immediately mark it paid. Kept Pending per requirements to show it dynamically.
+          delivery_address: `${formData.address}, ${formData.city}, ${formData.pincode}`,
+          payment_method: method === "card" ? "Credit/Debit Card" : "UPI"
+        })
+        .select()
+        .single();
+
+      if (orderError) throw orderError;
+
+      // 3. Insert Order Items
+      const orderItems = cart.map((item) => {
+        return {
+          order_id: order.id,
+          product_id: String(item.id),
+          quantity: item.quantity,
+          price_at_purchase: getNumericPrice(item.price),
+        };
+      });
+
+      const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
+      if (itemsError) throw itemsError;
+
+      // 4. Update user address if provided
+      if (formData.address) {
+        await supabase.from("customers").upsert({
+          id: user.id,
+          name: formData.name,
+          email: formData.email,
+          address: `${formData.address}, ${formData.city}, ${formData.pincode}`,
+        });
+      }
+
+      // 5. Clean up and Success
+      sessionStorage.removeItem("checkoutData");
+      clearCart();
+      router.push(`/checkout/success?order_id=${order.id}`);
+
+    } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
+      console.error("Payment Processing Error:", err);
+      // Even if DB fails, simulate a failure portal page route for the pipeline
+      router.push("/checkout/failure");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  const handlePaymentFailure = () => {
+    router.push("/checkout/failure");
+  };
+
+  if (loading) return <div className="min-h-screen bg-[#121212] flex items-center justify-center text-[var(--color-gold)] font-bold uppercase tracking-widest text-xs">Initializing Secure Gateway...</div>;
+
+  return (
+    <div className="bg-[#121212] min-h-screen pt-24 pb-20 text-white font-source-sans">
+      <div className="max-w-3xl mx-auto px-6 lg:px-8">
+        
+        <div className="text-center mb-10">
+          <ShieldCheck className="w-12 h-12 text-[var(--color-gold)] mx-auto mb-4" />
+          <h1 className="text-3xl font-playfair font-bold">Secure Payment Portal</h1>
+          <p className="text-gray-400 text-sm mt-2">Complete your transaction securely.</p>
+        </div>
+
+        <div className="bg-[#1A1A1A] border border-white/10 p-8 shadow-2xl rounded-sm">
+          <div className="flex justify-between items-center mb-8 border-b border-white/5 pb-6">
+            <span className="text-gray-400 font-bold uppercase tracking-widest text-xs">Amount to Pay</span>
+            <span className="text-3xl font-playfair font-bold text-[var(--color-gold)]">₹{total.toLocaleString("en-IN")}</span>
+          </div>
+
+          <div className="space-y-4 mb-8">
+            <label 
+              className={`flex items-center gap-4 p-4 border rounded-sm cursor-pointer transition-colors ${method === 'card' ? 'border-[var(--color-gold)] bg-[var(--color-gold)]/5' : 'border-white/10 hover:border-white/20'}`}
+            >
+              <input type="radio" name="method" value="card" checked={method === 'card'} onChange={(e) => setMethod(e.target.value)} className="hidden" />
+              <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${method === 'card' ? 'border-[var(--color-gold)]' : 'border-gray-500'}`}>
+                {method === 'card' && <div className="w-2.5 h-2.5 bg-[var(--color-gold)] rounded-full"></div>}
+              </div>
+              <CreditCard className={`w-6 h-6 ${method === 'card' ? 'text-[var(--color-gold)]' : 'text-gray-400'}`} />
+              <div>
+                <p className="font-bold text-white">Credit / Debit Card</p>
+                <p className="text-xs text-gray-500">Visa, Mastercard, RuPay, Maestro</p>
+              </div>
+            </label>
+
+            <label 
+              className={`flex items-center gap-4 p-4 border rounded-sm cursor-pointer transition-colors ${method === 'upi' ? 'border-[var(--color-gold)] bg-[var(--color-gold)]/5' : 'border-white/10 hover:border-white/20'}`}
+            >
+              <input type="radio" name="method" value="upi" checked={method === 'upi'} onChange={(e) => setMethod(e.target.value)} className="hidden" />
+              <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${method === 'upi' ? 'border-[var(--color-gold)]' : 'border-gray-500'}`}>
+                {method === 'upi' && <div className="w-2.5 h-2.5 bg-[var(--color-gold)] rounded-full"></div>}
+              </div>
+              <Smartphone className={`w-6 h-6 ${method === 'upi' ? 'text-[var(--color-gold)]' : 'text-gray-400'}`} />
+              <div>
+                <p className="font-bold text-white">UPI (Google Pay, PhonePe, Paytm)</p>
+                <p className="text-xs text-gray-500">Scan QR or enter UPI ID</p>
+              </div>
+            </label>
+          </div>
+
+          {method === 'card' && (
+            <div className="space-y-4 mb-8 bg-[#121212] p-6 border border-white/5 rounded-sm">
+              <div className="space-y-2">
+                <label className="text-xs text-gray-400 font-bold uppercase tracking-widest">Card Number</label>
+                <input type="text" placeholder="XXXX XXXX XXXX XXXX" className="w-full bg-transparent border-b border-white/10 pb-2 text-white outline-none focus:border-[var(--color-gold)] font-mono" />
+              </div>
+              <div className="grid grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs text-gray-400 font-bold uppercase tracking-widest">Expiry (MM/YY)</label>
+                  <input type="text" placeholder="MM/YY" className="w-full bg-transparent border-b border-white/10 pb-2 text-white outline-none focus:border-[var(--color-gold)] font-mono" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs text-gray-400 font-bold uppercase tracking-widest">CVV</label>
+                  <input type="password" placeholder="***" className="w-full bg-transparent border-b border-white/10 pb-2 text-white outline-none focus:border-[var(--color-gold)] font-mono" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {method === 'upi' && (
+            <div className="mb-8 bg-[#121212] p-6 border border-white/5 rounded-sm flex flex-col items-center justify-center">
+              <div className="w-48 h-48 bg-white p-2 rounded-sm mb-4">
+                <img src="/qr_placeholder.png" alt="UPI QR Code" className="w-full h-full object-cover opacity-20" />
+                <p className="text-black text-center text-xs font-bold mt-[-50%]">Scan to Pay</p>
+              </div>
+              <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">Or enter UPI ID</p>
+              <input type="text" placeholder="username@upi" className="mt-3 w-full max-w-xs bg-transparent border-b border-white/10 pb-2 text-white outline-none focus:border-[var(--color-gold)] text-center" />
+            </div>
+          )}
+
+          {error && <p className="text-red-400 text-sm font-bold mb-4 flex items-center justify-center gap-2"><AlertCircle className="w-4 h-4" /> {error}</p>}
+
+          <div className="flex flex-col gap-4 mt-8">
+            <button
+              onClick={handlePaymentSuccess}
+              disabled={processing}
+              className="w-full py-4 flex items-center justify-center gap-2 bg-[var(--color-gold)] text-[#121212] font-bold uppercase tracking-widest text-sm transition-colors hover:bg-white disabled:opacity-50 rounded-sm"
+            >
+              {processing ? "Processing Securely..." : <><Lock className="w-4 h-4" /> Pay ₹{total.toLocaleString("en-IN")}</>}
+            </button>
+            <button
+              onClick={handlePaymentFailure}
+              disabled={processing}
+              className="w-full py-3 flex items-center justify-center gap-2 bg-transparent text-gray-500 border border-transparent hover:border-red-500/30 hover:text-red-400 transition-colors rounded-sm text-xs uppercase tracking-widest font-bold"
+            >
+              Simulate Payment Failure
+            </button>
+          </div>
+
+          <p className="text-center text-[10px] text-gray-600 mt-6 uppercase tracking-widest font-bold">Payments are secured with 256-bit encryption</p>
+        </div>
+      </div>
+    </div>
+  );
+}

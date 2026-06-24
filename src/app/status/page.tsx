@@ -88,7 +88,7 @@ export default function StatusPage() {
         .select("id")
         .limit(1);
       if (dbError) newStatus.database = "error";
-    } catch (e) {
+    } catch {
       newStatus.database = "error";
       newStatus.auth = "error";
     }

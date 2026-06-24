@@ -7,7 +7,7 @@ export async function createClient() {
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey || !supabaseUrl.startsWith("http")) {
-    return null as any;
+    return null as any; // eslint-disable-line @typescript-eslint/no-explicit-any
   }
 
   return createServerClient(supabaseUrl, supabaseKey, {

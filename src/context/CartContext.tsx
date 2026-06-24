@@ -93,7 +93,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     let total = 0;
     cart.forEach((item) => {
       // Remove symbols and commas, then parse
-      const numericPrice = parseFloat(item.price.replace(/[^\d.]/g, ""));
+      const numericPrice = parseFloat(String(item.price).replace(/[^\d.]/g, ""));
       if (!isNaN(numericPrice)) {
         total += numericPrice * item.quantity;
       }

@@ -6,64 +6,64 @@ import Link from "next/link";
 
 export default function ServiceBanners() {
   return (
-    <section className="py-12 bg-[#f4f4f4] border-y border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <section className="py-24 bg-white">
+      <div className="container grid-12 md:grid-cols-2 gap-8">
         {/* Cash Management Banner */}
-        <div className="bg-[#0050d1] p-8 flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/10 flex items-center justify-center flex-shrink-0">
+        <div className="p-12 flex flex-col md:flex-row items-center gap-8 shadow-md" style={{ backgroundColor: 'var(--color-blue-500)' }}>
+          <div className="w-32 h-32 bg-white/10 flex items-center justify-center flex-shrink-0 rounded-full">
             <Image
               src="/ease-1000.png"
               alt="Cash Counter"
-              width={64}
-              height={64}
-              className="object-contain"
+              width={80}
+              height={80}
+              className="object-contain drop-shadow-xl"
             />
           </div>
-          <div>
-            <p className="text-xs font-bold text-blue-200 uppercase tracking-widest mb-1">
+          <div className="text-center md:text-left">
+            <p className="text-[11px] font-bold text-white/70 uppercase tracking-widest mb-2">
               Cash Management
             </p>
-            <h3 className="text-xl font-black text-white mb-2">
+            <h3 className="text-white mb-3">
               Professional Cash Counters
             </h3>
-            <p className="text-sm text-blue-100 mb-4">
+            <p className="text-white/90 mb-6">
               UV, MG, IR detection — perfect for banks, shops & businesses.
             </p>
             <Link
-              className="inline-flex items-center gap-2 bg-white text-[#0050d1] hover:bg-gray-100 text-xs font-bold px-4 py-2 transition-colors"
+              className="btn bg-white" style={{ color: 'var(--color-blue-500)', border: 'none' }}
               href="/products"
             >
-              Shop Now <ArrowRight className="w-3 h-3" />
+              Shop Now <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
           </div>
         </div>
 
         {/* Security Solutions Banner */}
-        <div className="bg-[#1a1a1a] p-8 flex items-center gap-6">
-          <div className="w-20 h-20 bg-white/10 flex items-center justify-center flex-shrink-0">
+        <div className="p-12 flex flex-col md:flex-row items-center gap-8 shadow-md" style={{ backgroundColor: 'var(--color-gray-900)' }}>
+          <div className="w-32 h-32 bg-white/5 flex items-center justify-center flex-shrink-0 rounded-full">
             <Image
               src="/cpplus_dome_camera.png"
               alt="CCTV"
-              width={64}
-              height={64}
-              className="object-contain"
+              width={80}
+              height={80}
+              className="object-contain drop-shadow-xl"
             />
           </div>
-          <div>
-            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">
+          <div className="text-center md:text-left">
+            <p className="text-[11px] font-bold text-white/50 uppercase tracking-widest mb-2">
               Security Solutions
             </p>
-            <h3 className="text-xl font-black text-white mb-2">
+            <h3 className="text-white mb-3">
               CCTV & Surveillance
             </h3>
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="text-white/70 mb-6">
               CP Plus, Hikvision & Dahua — installation included.
             </p>
             <Link
-              className="inline-flex items-center gap-2 bg-[#0050d1] text-white hover:bg-[#003d9e] text-xs font-bold px-4 py-2 transition-colors"
+              className="btn btn-primary"
               href="/products"
             >
-              Learn More <ArrowRight className="w-3 h-3" />
+              Learn More <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
           </div>
         </div>

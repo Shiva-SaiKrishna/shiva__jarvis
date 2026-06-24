@@ -1,69 +1,35 @@
-"use client";
-
-import Hero from "@/components/home/Hero";
-import Categories from "@/components/home/Categories";
-import FeaturedProducts from "@/components/home/FeaturedProducts";
-import BrandSlider from "@/components/home/BrandSlider";
-import ServiceBanners from "@/components/home/ServiceBanners";
-import WhyChooseUs from "@/components/home/WhyChooseUs";
-import FinalCTA from "@/components/home/FinalCTA";
-import { motion, Variants } from "framer-motion";
-
-const sectionVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } },
-};
+import Section1Hero from "@/components/home/Section1Hero";
+import Section2TrustBar from "@/components/home/Section2TrustBar";
+import Section3FeaturedProducts from "@/components/home/Section3FeaturedProducts";
+import Section4WhyChooseUs from "@/components/home/Section4WhyChooseUs";
+import Section5Categories from "@/components/home/Section5Categories";
+import Section6Story from "@/components/home/Section6Story";
+import Section7Services from "@/components/home/Section7Services";
+import Section8Statistics from "@/components/home/Section8Statistics";
+import Section9Testimonials from "@/components/home/Section9Testimonials";
+import Section10Showcase from "@/components/home/Section10Showcase";
+import Section11Brands from "@/components/home/Section11Brands";
+import Section12FAQ from "@/components/home/Section12FAQ";
+import Section13Insights from "@/components/home/Section13Insights";
+import Section14CTA from "@/components/home/Section14CTA";
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen bg-white overflow-x-hidden">
-      <Hero />
-      <BrandSlider />
-
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={sectionVariants}
-      >
-        <Categories />
-      </motion.div>
-
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={sectionVariants}
-      >
-        <FeaturedProducts />
-      </motion.div>
-
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={sectionVariants}
-      >
-        <ServiceBanners />
-      </motion.div>
-
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={sectionVariants}
-      >
-        <WhyChooseUs />
-      </motion.div>
-
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={sectionVariants}
-      >
-        <FinalCTA />
-      </motion.div>
+    <div className="bg-[var(--surface-a)] text-white min-h-screen relative">
+      <Section1Hero />
+      <Section2TrustBar />
+      <Section3FeaturedProducts />
+      <Section4WhyChooseUs />
+      <Section5Categories />
+      <Section6Story />
+      <Section7Services />
+      <Section8Statistics />
+      <Section9Testimonials />
+      <Section10Showcase />
+      <Section11Brands />
+      <Section12FAQ />
+      <Section13Insights />
+      <Section14CTA />
     </div>
   );
 }

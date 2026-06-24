@@ -1,15 +1,14 @@
 "use client";
 
 import {
-  MessageSquare,
   X,
   Send,
-  Bot,
   Phone,
   MessageCircle,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 const knowledgeBase = {
   products: [
@@ -64,10 +63,15 @@ export default function Chatbot() {
     },
   ]);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
 
   const getBotResponse = (input: string) => {
     const lowInput = input.toLowerCase();
@@ -178,17 +182,25 @@ export default function Chatbot() {
   return (
     <>
       <motion.button
+        aria-label="Toggle chat window"
         onClick={() => setIsOpen(!isOpen)}
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        className="fixed bottom-6 right-6 z-[60] bg-[#0050d1] text-white w-14 h-14 flex items-center justify-center shadow-2xl rounded-sm group"
+        className="fixed bottom-6 right-6 z-[60] bg-[#0050d1] text-white w-14 h-14 flex items-center justify-center shadow-2xl rounded-full group"
       >
         {isOpen ? (
           <X className="w-6 h-6" />
         ) : (
-          <MessageSquare className="w-6 h-6" />
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img 
+              src="https://media.istockphoto.com/id/2241181774/vector/3d-smiling-chatbot-icon-with-friendly-face.jpg?s=612x612&w=0&k=20&c=PB-iSqhS9GdfxmHHRdkkzTucaBEoWjsgiOXeI9FGK3M=" 
+              alt="Chatbot" 
+              className="w-full h-full object-cover rounded-full p-0.5 bg-white"
+            />
+          </>
         )}
       </motion.button>
 
@@ -203,8 +215,13 @@ export default function Chatbot() {
             {/* Header */}
             <div className="bg-[#0050d1] p-6 text-white shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-white/20 rounded-sm flex items-center justify-center">
-                  <Bot className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-white/20 flex-shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img 
+                    src="https://media.istockphoto.com/id/2241181774/vector/3d-smiling-chatbot-icon-with-friendly-face.jpg?s=612x612&w=0&k=20&c=PB-iSqhS9GdfxmHHRdkkzTucaBEoWjsgiOXeI9FGK3M=" 
+                    alt="Chatbot Icon" 
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div>
                   <h3 className="font-black text-sm uppercase tracking-wider">

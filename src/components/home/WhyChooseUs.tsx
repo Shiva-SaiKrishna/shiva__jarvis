@@ -27,32 +27,33 @@ const features = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="py-14 bg-white">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="mb-8">
-          <p className="text-xs font-bold text-[#0050d1] uppercase tracking-widest mb-1">
+    <section className="py-24 bg-white">
+      <div className="container">
+        <div className="text-center mb-16">
+          <p className="text-[11px] font-bold text-[var(--color-blue-500)] uppercase tracking-[0.2em] mb-4">
             Why Us
           </p>
-          <h2 className="text-2xl font-black text-[#1a1a1a]">
+          <h2 className="mb-4">
             Why Choose Srinivasa Computers?
           </h2>
+          <p className="text-[var(--color-gray-800)] max-w-2xl mx-auto">
+            Partner with Nizamabad&apos;s leading IT hardware and cash management supplier.
+          </p>
         </div>
 
-        <div className="w-full h-px bg-[#e5e5e5] mb-8"></div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-0 border border-gray-200 divide-x divide-y divide-gray-200">
+        <div className="grid-12 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {features.map((f) => (
             <div
               key={f.title}
-              className="p-8 group hover:bg-[#e8f0fe] transition-colors"
+              className="card p-8 group hover:border-[var(--color-blue-500)] transition-all duration-300"
             >
-              <div className="text-[#0050d1] mb-4 group-hover:scale-110 transition-transform inline-block">
-                <f.icon className="w-7 h-7" />
+              <div className="text-[var(--color-blue-500)] mb-6 group-hover:scale-110 transition-transform bg-[var(--color-blue-50)] w-16 h-16 rounded-full flex items-center justify-center">
+                <f.icon className="w-8 h-8" />
               </div>
-              <h3 className="text-sm font-bold text-[#1a1a1a] mb-2">
+              <h3 className="mb-3">
                 {f.title}
               </h3>
-              <p className="text-xs text-gray-500 leading-relaxed">{f.desc}</p>
+              <p className="text-[var(--color-gray-800)] leading-relaxed">{f.desc}</p>
             </div>
           ))}
         </div>
