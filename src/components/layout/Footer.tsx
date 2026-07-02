@@ -3,11 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MapPin, Phone, Mail, ArrowRight } from "lucide-react";
-import { useLenis } from "lenis/react";
 
 export default function Footer() {
   const pathname = usePathname();
-  const lenis = useLenis();
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -25,11 +23,7 @@ export default function Footer() {
               onClick={(e) => {
                 if (pathname === "/") {
                   e.preventDefault();
-                  if (lenis) {
-                    lenis.scrollTo(0);
-                  } else {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }
               }}
             >

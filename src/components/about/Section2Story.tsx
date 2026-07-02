@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Quote } from "lucide-react";
-import ScrollReveal from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/shared/components/ui/ScrollReveal";
 
 export default function Section2Story() {
   return (

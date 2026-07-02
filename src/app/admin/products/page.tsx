@@ -1,12 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { Product } from "@/types/schema";
-import { adaptedProducts } from "@/lib/adapters";
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { 
   Plus, 
   Search, 
-  MoreHorizontal, 
   Edit, 
   Trash2, 
   X,
@@ -15,57 +13,120 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState<Product[]>(adaptedProducts);
+  const [products, setProducts] = useState<any[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("All Categories");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [editingProduct, setEditingProduct] = useState<any | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Form State
-  const [formData, setFormData] = useState<Partial<Product>>({});
+  const [formData, setFormData] = useState<any>({});
+  const supabase = createClient();
 
-  const filteredProducts = products.filter(p => 
-    p.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    p.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.inventory.sku.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  useEffect(() => {
+    fetchProducts();
+  }, []);
 
-  const handleOpenModal = (product?: Product) => {
+  const fetchProducts = async () => {
+    setIsLoading(true);
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Error fetching products:", error);
+    } else {
+      setProducts(data || []);
+    }
+    setIsLoading(false);
+  };
+
+  const filteredProducts = products.filter(p => {
+    const matchesSearch = p.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          p.brand?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = categoryFilter === "All Categories" || p.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
+
+  const categories = ["All Categories", ...Array.from(new Set(products.map(p => p.category).filter(Boolean)))];
+
+  const handleOpenModal = (product?: any) => {
     if (product) {
       setEditingProduct(product);
-      setFormData(product);
+      setFormData({ ...product });
     } else {
       setEditingProduct(null);
       setFormData({
-        id: Math.random().toString(36).substr(2, 9),
         name: "",
         brand: "",
         category: "Laptops",
-        status: "Active",
-        pricing: { costPrice: 0, sellingPrice: 0, discountPercentage: 0 },
-        inventory: { stock: 0, lowStockThreshold: 5, sku: "" },
-        images: ["/placeholder.png"]
+        price: 0,
+        cost_price: 0,
+        stock: 0,
+        image_url: ""
       });
     }
     setIsModalOpen(true);
   };
 
-  const handleSave = () => {
-    if (editingProduct) {
-      setProducts(products.map(p => p.id === formData.id ? formData as Product : p));
-    } else {
-      setProducts([{ ...formData, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } as Product, ...products]);
+  const handleSave = async () => {
+    try {
+      if (editingProduct) {
+        // Update
+        const { error } = await supabase
+          .from("products")
+          .update({
+            name: formData.name,
+            brand: formData.brand,
+            category: formData.category,
+            price: Number(formData.price || 0),
+            cost_price: Number(formData.cost_price || 0),
+            stock: Number(formData.stock || 0),
+            image_url: formData.image_url || "",
+          })
+          .eq("id", editingProduct.id);
+
+        if (error) throw error;
+      } else {
+        // Insert
+        const { error } = await supabase
+          .from("products")
+          .insert([{
+            name: formData.name,
+            brand: formData.brand,
+            category: formData.category,
+            price: Number(formData.price || 0),
+            cost_price: Number(formData.cost_price || 0),
+            stock: Number(formData.stock || 0),
+            image_url: formData.image_url || "",
+          }]);
+
+        if (error) throw error;
+      }
+      setIsModalOpen(false);
+      fetchProducts();
+    } catch (err) {
+      console.error("Error saving product:", err);
+      alert("Failed to save. (Check Row Level Security policies!)");
     }
-    setIsModalOpen(false);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (confirm("Are you sure you want to delete this product?")) {
-      setProducts(products.filter(p => p.id !== id));
+      const { error } = await supabase.from("products").delete().eq("id", id);
+      if (error) {
+        console.error("Error deleting product:", error);
+        alert("Failed to delete. (Check Row Level Security policies!)");
+      } else {
+        fetchProducts();
+      }
     }
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 p-6 max-w-7xl mx-auto">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -86,22 +147,21 @@ export default function ProductsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A1A1AA]" />
           <input 
             type="text" 
-            placeholder="Search by name, brand, or SKU..." 
+            placeholder="Search by name or brand..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-[#0B0B0C] border border-[#1F2023] text-sm text-white placeholder:text-[#A1A1AA] rounded-md pl-10 pr-4 py-2 focus:outline-none focus:border-[#C8A96B] transition-colors"
           />
         </div>
         <div className="flex gap-2 w-full md:w-auto">
-          <select className="bg-[#0B0B0C] border border-[#1F2023] text-sm text-white rounded-md px-3 py-2 outline-none w-full md:w-auto">
-            <option>All Categories</option>
-            <option>Laptops</option>
-            <option>Currency Counters</option>
-          </select>
-          <select className="bg-[#0B0B0C] border border-[#1F2023] text-sm text-white rounded-md px-3 py-2 outline-none w-full md:w-auto">
-            <option>All Status</option>
-            <option>Active</option>
-            <option>Out of Stock</option>
+          <select 
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            className="bg-[#0B0B0C] border border-[#1F2023] text-sm text-white rounded-md px-3 py-2 outline-none w-full md:w-auto"
+          >
+            {categories.map((cat, i) => (
+              <option key={i} value={cat as string}>{cat as string}</option>
+            ))}
           </select>
         </div>
       </div>
@@ -113,43 +173,41 @@ export default function ProductsPage() {
             <thead>
               <tr className="border-b border-[#1F2023] bg-[#0B0B0C]/50">
                 <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Product</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">SKU</th>
+                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Brand</th>
                 <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Price</th>
                 <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Stock</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Status</th>
                 <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA] text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F2023]">
-              {filteredProducts.map((product) => (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-12 text-center text-[#A1A1AA]">Loading products...</td>
+                </tr>
+              ) : filteredProducts.map((product) => (
                 <tr key={product.id} className="hover:bg-[#1F2023]/50 transition-colors group">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-md bg-[#0B0B0C] border border-[#1F2023] flex items-center justify-center p-1 shrink-0">
-                        {product.images[0] ? (
-                          <img src={product.images[0]} alt={product.name} className="object-contain w-full h-full" />
+                        {product.image_url ? (
+                          <img src={product.image_url} alt={product.name} className="object-contain w-full h-full" />
                         ) : (
                           <Package className="w-5 h-5 text-[#A1A1AA]" />
                         )}
                       </div>
                       <div>
                         <p className="text-sm font-bold text-white truncate max-w-[200px]">{product.name}</p>
-                        <p className="text-xs text-[#A1A1AA]">{product.brand} • {product.category}</p>
+                        <p className="text-xs text-[#A1A1AA]">{product.category}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-[#A1A1AA]">{product.inventory.sku}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-white">₹{product.pricing.sellingPrice.toLocaleString("en-IN")}</td>
-                  <td className="px-6 py-4">
-                    <span className={`text-sm font-medium ${product.inventory.stock <= product.inventory.lowStockThreshold ? 'text-orange-500' : 'text-white'}`}>
-                      {product.inventory.stock}
-                    </span>
+                  <td className="px-6 py-4 text-sm text-[#A1A1AA]">{product.brand}</td>
+                  <td className="px-6 py-4 text-sm font-medium text-white">
+                    {"\u20B9"}{Number(product.price).toLocaleString("en-IN")}
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                      product.status === 'Active' ? 'bg-[#22C55E]/10 text-[#22C55E]' : 'bg-red-500/10 text-red-500'
-                    }`}>
-                      {product.status}
+                    <span className={`text-sm font-medium ${product.stock <= 5 ? 'text-orange-500' : 'text-white'}`}>
+                      {product.stock} Units
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
@@ -164,11 +222,11 @@ export default function ProductsPage() {
                   </td>
                 </tr>
               ))}
-              {filteredProducts.length === 0 && (
+              {!isLoading && filteredProducts.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[#A1A1AA]">
+                  <td colSpan={5} className="px-6 py-12 text-center text-[#A1A1AA]">
                     <Package className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                    <p>No products found matching &quot;{searchTerm}&quot;</p>
+                    <p>No products found matching "{searchTerm}"</p>
                   </td>
                 </tr>
               )}
@@ -225,6 +283,25 @@ export default function ProductsPage() {
                         className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
                     </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Category</label>
+                      <input 
+                        type="text" 
+                        value={formData.category || ""}
+                        onChange={(e) => setFormData({...formData, category: e.target.value})}
+                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Image URL</label>
+                      <input 
+                        type="text" 
+                        value={formData.image_url || ""}
+                        onChange={(e) => setFormData({...formData, image_url: e.target.value})}
+                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                        placeholder="https://..."
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -233,11 +310,20 @@ export default function ProductsPage() {
                   <h3 className="text-sm font-bold text-[#A1A1AA] uppercase tracking-widest border-b border-[#1F2023] pb-2">Pricing & Inventory</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Selling Price (₹)</label>
+                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Selling Price ({"\u20B9"})</label>
                       <input 
                         type="number" 
-                        value={formData.pricing?.sellingPrice || 0}
-                        onChange={(e) => setFormData({...formData, pricing: { ...formData.pricing, sellingPrice: Number(e.target.value) } as any})}
+                        value={formData.price || 0}
+                        onChange={(e) => setFormData({...formData, price: Number(e.target.value)})}
+                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Cost Price ({"\u20B9"})</label>
+                      <input 
+                        type="number" 
+                        value={formData.cost_price || 0}
+                        onChange={(e) => setFormData({...formData, cost_price: Number(e.target.value)})}
                         className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
                     </div>
@@ -245,38 +331,10 @@ export default function ProductsPage() {
                       <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Stock Quantity</label>
                       <input 
                         type="number" 
-                        value={formData.inventory?.stock || 0}
-                        onChange={(e) => setFormData({...formData, inventory: { ...formData.inventory, stock: Number(e.target.value) } as any})}
+                        value={formData.stock || 0}
+                        onChange={(e) => setFormData({...formData, stock: Number(e.target.value)})}
                         className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">SKU</label>
-                      <input 
-                        type="text" 
-                        value={formData.inventory?.sku || ""}
-                        onChange={(e) => setFormData({...formData, inventory: { ...formData.inventory, sku: e.target.value } as any})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Status */}
-                <div className="space-y-4">
-                  <h3 className="text-sm font-bold text-[#A1A1AA] uppercase tracking-widest border-b border-[#1F2023] pb-2">Status</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Product Status</label>
-                      <select 
-                        value={formData.status || "Active"}
-                        onChange={(e) => setFormData({...formData, status: e.target.value as any})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
-                      >
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
-                        <option value="OutOfStock">Out of Stock</option>
-                      </select>
                     </div>
                   </div>
                 </div>

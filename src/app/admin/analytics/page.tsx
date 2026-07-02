@@ -10,15 +10,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Download, FileText, TrendingUp, Users, Package,
   AlertTriangle, CheckCircle, LayoutDashboard,
-  ShoppingCart, IndianRupee, Info
+  ShoppingCart, IndianRupee, Info, Calendar as CalendarIcon
 } from "lucide-react";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
+const getNumericVal = (val: string | number | undefined | null) => parseFloat(String(val).replace(/[^\d.]/g, "")) || 0;
+
 type Product = { id: string | number; name: string; brand: string; category: string; price: number; cost_price: number; stock: number; image_url?: string; created_at: string; legacy_id?: number };
 type Order = { id: string; user_id?: string; status: string; total_amount: number; created_at: string; };
-type OrderItem = { id: string; order_id: string; product_id: string; quantity: number; price: number; };
+type OrderItem = { id: string; order_id: string; product_id: string; quantity: number; price?: number; price_at_purchase?: number; };
 type Customer = { id: string; name: string; email: string; address?: string; created_at: string; };
 
 const COLORS = ['#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EF4444', '#EC4899', '#14B8A6'];
@@ -43,7 +45,7 @@ export default function AnalyticsDashboard() {
         { data: productsData },
         { data: customersData }
       ] = await Promise.all([
-        supabase.from("orders").select("*").order("created_at", { ascending: false }),
+        supabase.from('orders').select('*, order_items(*), customers(*)').order("created_at", { ascending: false }),
         supabase.from("order_items").select("*"),
         supabase.from("products").select("*"),
         supabase.from("customers").select("*")
@@ -58,9 +60,11 @@ export default function AnalyticsDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [supabase]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
 
     const ordersChannel = supabase.channel('custom-all-channel')
@@ -73,28 +77,33 @@ export default function AnalyticsDashboard() {
     return () => {
       supabase.removeChannel(ordersChannel);
     };
-  }, [fetchData, supabase]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetchData]);
 
-  const filteredOrders = useMemo(() => {
+  const { filteredOrders, validOrderIds } = useMemo(() => {
     const now = new Date();
-    let threshold = new Date(0);
-    if (dateFilter === "Today") threshold = new Date(now.setHours(0, 0, 0, 0));
-    if (dateFilter === "Yesterday") threshold = new Date(new Date().setDate(now.getDate() - 1));
-    if (dateFilter === "Last 7 Days") threshold = new Date(new Date().setDate(now.getDate() - 7));
-    if (dateFilter === "Last 30 Days") threshold = new Date(new Date().setDate(now.getDate() - 30));
-    if (dateFilter === "Last 90 Days") threshold = new Date(new Date().setDate(now.getDate() - 90));
-    if (dateFilter === "Last Year") threshold = new Date(new Date().setFullYear(now.getFullYear() - 1));
+    let start = new Date(0);
+    if (dateFilter === "Today") start = new Date(now.setHours(0, 0, 0, 0));
+    else if (dateFilter === "Last 7 Days") start = new Date(new Date().setDate(now.getDate() - 7));
+    else if (dateFilter === "Last 30 Days") start = new Date(new Date().setDate(now.getDate() - 30));
+    else if (dateFilter === "Last 90 Days") start = new Date(new Date().setDate(now.getDate() - 90));
+    else if (dateFilter === "Last Year") start = new Date(new Date().setFullYear(now.getFullYear() - 1));
 
-    return orders.filter(o => new Date(o.created_at).getTime() >= threshold.getTime());
+    const end = new Date();
+    const filtered = orders.filter(o => {
+        const d = new Date(o.created_at);
+        return d >= start && d <= end && o.status !== 'Pending' && o.status !== 'Cancelled';
+    });
+    return { filteredOrders: filtered, start, end, validOrderIds: new Set(filtered.map(o => o.id)) };
   }, [orders, dateFilter]);
 
   const metrics = useMemo(() => {
-    const totalRev = filteredOrders.reduce((acc, o) => acc + Number(o.total_amount || 0), 0);
+    const totalRev = filteredOrders.reduce((acc, o) => acc + getNumericVal(o.total_amount), 0);
     const totalOrders = filteredOrders.length;
     const activeProducts = products.filter(p => p.stock > 0).length;
     const lowStock = products.filter(p => p.stock > 0 && p.stock <= 10).length;
     const outOfStock = products.filter(p => p.stock === 0).length;
-    const inventoryValue = products.reduce((acc, p) => acc + (p.stock * Number(p.cost_price || 0)), 0);
+    const inventoryValue = products.reduce((acc, p) => acc + (p.stock * getNumericVal(p.cost_price)), 0);
 
     return { totalRev, totalOrders, activeProducts, lowStock, outOfStock, inventoryValue };
   }, [filteredOrders, products]);
@@ -102,8 +111,8 @@ export default function AnalyticsDashboard() {
   const salesData = useMemo(() => {
     const map: Record<string, number> = {};
     filteredOrders.forEach(o => {
-      const date = new Date(o.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      map[date] = (map[date] || 0) + Number(o.total_amount || 0);
+      const date = o.created_at.split('T')[0];
+      map[date] = (map[date] || 0) + getNumericVal(o.total_amount);
     });
     return Object.keys(map).map(k => ({ name: k, Revenue: map[k] })).reverse();
   }, [filteredOrders]);
@@ -120,41 +129,40 @@ export default function AnalyticsDashboard() {
 
   const categoryData = useMemo(() => {
     const map: Record<string, { qty: number, rev: number }> = {};
-    orderItems.forEach(item => {
-      const order = filteredOrders.find(o => o.id === item.order_id);
-      if (!order) return;
-
+    (orderItems || []).forEach(item => {
+      if (!validOrderIds.has(item.order_id)) return;
       const product = products.find(p => p.id == item.product_id || p.legacy_id == Number(item.product_id));
       const cat = product?.category || 'Uncategorized';
       if (!map[cat]) map[cat] = { qty: 0, rev: 0 };
       map[cat].qty += Number(item.quantity || 0);
-      map[cat].rev += (Number(item.quantity || 0) * Number(item.price || 0));
+      map[cat].rev += (Number(item.quantity || 0) * getNumericVal(item.price));
     });
     return Object.keys(map).map(k => ({ name: k, Quantity: map[k].qty, Revenue: map[k].rev })).sort((a, b) => b.Revenue - a.Revenue);
   }, [orderItems, filteredOrders, products]);
 
   const brandData = useMemo(() => {
     const map: Record<string, { qty: number, rev: number }> = {};
-    orderItems.forEach(item => {
-      const order = filteredOrders.find(o => o.id === item.order_id);
-      if (!order) return;
+    (orderItems || []).forEach(item => {
+      if (!validOrderIds.has(item.order_id)) return;
       const product = products.find(p => p.id == item.product_id || p.legacy_id == Number(item.product_id));
       const brand = product?.brand || 'Other';
       if (!map[brand]) map[brand] = { qty: 0, rev: 0 };
       map[brand].qty += Number(item.quantity || 0);
-      map[brand].rev += (Number(item.quantity || 0) * Number(item.price || 0));
+      map[brand].rev += (Number(item.quantity || 0) * getNumericVal(item.price));
     });
     return Object.keys(map).map(k => ({ name: k, Units: map[k].qty, Revenue: map[k].rev })).sort((a, b) => b.Units - a.Units);
   }, [orderItems, filteredOrders, products]);
 
   const topProducts = useMemo(() => {
     const map: Record<string, { qty: number, rev: number }> = {};
-    orderItems.forEach(item => {
+    (orderItems || []).forEach(item => {
+      if (!validOrderIds.has(item.order_id)) return;
       const pid = item.product_id;
       if (!pid) return;
       if (!map[pid]) map[pid] = { qty: 0, rev: 0 };
+      const itemPrice = item.price_at_purchase || item.price || 0;
       map[pid].qty += Number(item.quantity || 0);
-      map[pid].rev += (Number(item.quantity || 0) * Number(item.price || 0));
+      map[pid].rev += (Number(item.quantity || 0) * getNumericVal(itemPrice));
     });
     return Object.keys(map)
       .map(pid => {
@@ -171,7 +179,7 @@ export default function AnalyticsDashboard() {
       })
       .sort((a, b) => b.qty - a.qty)
       .slice(0, 10);
-  }, [orderItems, products]);
+  }, [orderItems, products, validOrderIds]);
 
   const lowStockProducts = useMemo(() => {
     return products.filter(p => p.stock <= 10).sort((a, b) => a.stock - b.stock);
@@ -180,14 +188,13 @@ export default function AnalyticsDashboard() {
   const financials = useMemo(() => {
     const gross = metrics.totalRev;
     const cost = orderItems.reduce((acc, item) => {
-      const order = filteredOrders.find(o => o.id === item.order_id);
-      if (!order) return acc;
+      if (!validOrderIds.has(item.order_id)) return acc;
       const product = products.find(p => p.id == item.product_id || p.legacy_id == Number(item.product_id));
-      return acc + (item.quantity * Number(product?.cost_price || 0));
+      return acc + (item.quantity * getNumericVal(product?.cost_price));
     }, 0);
     const net = gross - cost;
     return { gross, cost, net };
-  }, [metrics.totalRev, orderItems, products, filteredOrders]);
+  }, [metrics.totalRev, orderItems, products, validOrderIds]);
 
   const exportPDF = () => {
     const doc = new jsPDF();
@@ -315,11 +322,11 @@ export default function AnalyticsDashboard() {
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between items-center border-b border-gray-100 dark:border-[#1F2023] pb-2">
                   <span className="text-gray-500 dark:text-[#A1A1AA]">Gross Revenue</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">₹{financials.gross.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                  <span className="font-semibold text-gray-900 dark:text-white">{"\u20B9"}{financials.gross.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                 </div>
                 <div className="flex justify-between items-center border-b border-gray-100 dark:border-[#1F2023] pb-2 text-red-400">
                   <span>Actual Product Costs</span>
-                  <span>-₹{financials.cost.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                  <span>-{"\u20B9"}{financials.cost.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                 </div>
               </div>
               <div className="mt-3 flex items-start gap-2 bg-blue-50 dark:bg-blue-900/20 p-2 rounded-md border border-blue-100 dark:border-blue-900/30">

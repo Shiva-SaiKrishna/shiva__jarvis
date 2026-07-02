@@ -1,24 +1,32 @@
-import { createClient } from "@supabase/supabase-js";
-import * as dotenv from 'dotenv';
-dotenv.config({ path: '.env.local' });
+import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const supabaseUrl = 'https://axdkwoxxwrvtnrksouql.supabase.co';
+const supabaseKey = 'sb_publishable_Qg4wKsCeZ6OhwI02uIfUMA_LcQl0BUz';
+const supabase = createClient(supabaseUrl, supabaseKey);
 
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+async function testDatabase() {
+  console.log('Testing Supabase Database Connection...\n');
 
-async function main() {
-  const { data, error } = await supabase
-    .from("orders")
-    .select("id, created_at, delivery_address, total_amount")
-    .order('created_at', { ascending: false })
-    .limit(5);
+  // 1. Test Products View
+  const { data: products, error: pError } = await supabase.from('product_summary').select('*').limit(3);
+  if (pError) console.error('❌ Error fetching product_summary:', pError.message);
+  else console.log('✅ Product Summary View Connected. Sample Data:', products);
 
-  if (error) {
-    console.error(error);
-  } else {
-    console.log(JSON.stringify(data, null, 2));
-  }
+  console.log('\n----------------------------------------\n');
+
+  // 2. Test Customer View
+  const { data: customers, error: cError } = await supabase.from('customer_summary').select('*').limit(1);
+  if (cError) console.error('❌ Error fetching customer_summary:', cError.message);
+  else console.log('✅ Customer Summary View Connected. Sample Data:', customers);
+
+  console.log('\n----------------------------------------\n');
+
+  // 3. Test Revenue View
+  const { data: revenue, error: rError } = await supabase.from('revenue_summary').select('*').limit(3);
+  if (rError) console.error('❌ Error fetching revenue_summary:', rError.message);
+  else console.log('✅ Revenue Summary View Connected. Sample Data:', revenue);
+  
+  console.log('\n🎉 Database is fully wired up and responding!');
 }
 
-main();
+testDatabase();

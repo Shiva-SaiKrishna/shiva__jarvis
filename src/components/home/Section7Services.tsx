@@ -51,8 +51,16 @@ const services = [
 
 export default function Section7Services() {
   return (
-    <section className="py-24 bg-[var(--surface-b)] border-b border-[var(--border-subtle)]">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+    <section className="py-24 relative overflow-hidden border-b border-[var(--border-subtle)]">
+      {/* Full Section Background Image */}
+      <div 
+        className="absolute inset-0 z-0 bg-cover bg-center opacity-100"
+        style={{ backgroundImage: "url('/images/enterprise_services_bg.png')" }}
+      />
+      {/* Adjusted Overlay for brightness */}
+      <div className="absolute inset-0 z-0 bg-black/30" />
+
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
         <div className="flex flex-col md:flex-row justify-between items-end mb-16">
           <div className="max-w-2xl">
             <span className="font-source-sans text-xs uppercase tracking-widest text-[var(--color-gold)] mb-2 block">Our Solutions</span>
@@ -77,16 +85,8 @@ export default function Section7Services() {
           </div>
         </div>
 
-        <div className="border border-[var(--border-subtle)] rounded-lg relative overflow-hidden p-8 md:p-12">
-          {/* Background Image */}
-          <div 
-            className="absolute inset-0 z-0 bg-cover bg-center opacity-50"
-            style={{ backgroundImage: "url('/images/services-bg.png')" }}
-          />
-          {/* Dark Overlay */}
-          <div className="absolute inset-0 z-0 bg-[var(--surface-a)]/70" />
-          
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="relative">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, index) => {
             const Icon = service.icon;
             return (

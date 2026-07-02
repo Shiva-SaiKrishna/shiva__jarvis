@@ -23,6 +23,16 @@
   --color-bronze: #CD7F32; /* Antique Bronze */
   --color-hp-blue: #0096D6; /* HP Blue */
 
+  /* Gaming Ecosystem Colors */
+  --color-alienware-cyan: #00E5FF;
+  --color-rog-red: #FF0039;
+  --color-msi-red: #E21B22;
+  --color-corsair-yellow: #FACC15;
+  --color-neon-purple: #B026FF;
+  --color-neon-green: #39FF14;
+  --color-gaming-dark: #0A0A0C;
+  --color-gaming-card: #151518;
+
   /* Enterprise Surfaces */
   --surface-a: #0B0F14;
   --surface-b: #111827;
@@ -81,6 +91,10 @@
 }
 
 /* Base Styles */
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--color-white);
   color: var(--color-gray-900);
@@ -499,20 +513,6 @@ small { font-size: var(--text-sm); }
   100% { background-position: -200% 0; }
 }
 
-/* Utility Layout Classes */
-.flex { display: flex; }
-.flex-col { display: flex; flex-direction: column; }
-.items-center { align-items: center; }
-.justify-between { justify-content: space-between; }
-.justify-center { justify-content: center; }
-.gap-2 { gap: var(--spacing-2); }
-.gap-4 { gap: var(--spacing-4); }
-.gap-6 { gap: var(--spacing-6); }
-.mt-4 { margin-top: var(--spacing-4); }
-.mt-8 { margin-top: var(--spacing-8); }
-.mb-4 { margin-bottom: var(--spacing-4); }
-.mb-8 { margin-bottom: var(--spacing-8); }
-.p-6 { padding: var(--spacing-6); }
 
 @keyframes slideDown {
   from { height: 0px; }
@@ -541,4 +541,36 @@ small { font-size: var(--text-sm); }
   .bg-enterprise-grid {
     background-image: none;
   }
+}
+
+/* --- Gaming UI Animations --- */
+@keyframes rgb-glow {
+  0% { box-shadow: 0 0 15px var(--color-alienware-cyan); border-color: var(--color-alienware-cyan); }
+  33% { box-shadow: 0 0 15px var(--color-neon-purple); border-color: var(--color-neon-purple); }
+  66% { box-shadow: 0 0 15px var(--color-rog-red); border-color: var(--color-rog-red); }
+  100% { box-shadow: 0 0 15px var(--color-alienware-cyan); border-color: var(--color-alienware-cyan); }
+}
+
+.animate-rgb-glow {
+  animation: rgb-glow 4s infinite linear;
+}
+
+.glass-panel {
+  background: rgba(21, 21, 24, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.gaming-card {
+  background-color: var(--color-gaming-card);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  transition: all 0.3s ease;
+}
+
+.gaming-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px -10px rgba(0, 229, 255, 0.3);
+  border-color: rgba(0, 229, 255, 0.5);
 }

@@ -11,7 +11,7 @@ import {
   Calendar,
   CheckCircle2
 } from "lucide-react";
-import ScrollReveal from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/shared/components/ui/ScrollReveal";
 
 export default function ServicesPage() {
   const [formState, setFormState] = useState({ submitted: false, loading: false });
@@ -61,9 +61,22 @@ export default function ServicesPage() {
   };
 
   return (
-    <div className="bg-[#121212] min-h-screen pb-24 text-white">
+    <div className="min-h-screen pb-24 text-white relative">
+      <div className="fixed inset-0 z-0 opacity-100 pointer-events-none">
+        <Image 
+          src="/images/boy_working_tech.png" 
+          alt="Tech Background" 
+          fill 
+          priority
+          sizes="100vw"
+          className="object-cover" 
+        />
+      </div>
+      <div className="fixed inset-0 z-0 bg-black/40" />
+
+      <div className="relative z-10">
       {/* Hero Section */}
-      <div className="bg-[#1A1A1A] text-white pt-24 pb-32 relative overflow-hidden border-b border-white/5">
+      <div className="pt-24 pb-32 relative overflow-hidden border-b border-white/5">
         <div className="container mx-auto px-6 relative z-10">
           <div className="max-w-3xl">
             <p className="text-[10px] font-inter font-bold text-[var(--color-gold)] uppercase tracking-widest mb-4">
@@ -78,9 +91,6 @@ export default function ServicesPage() {
             </p>
           </div>
         </div>
-        <div className="absolute right-0 top-0 w-full md:w-1/2 h-full opacity-10 pointer-events-none mix-blend-overlay">
-          <Image src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80" alt="Tech Background" fill className="object-cover" />
-        </div>
       </div>
 
       <ScrollReveal delay={0.1}>
@@ -94,7 +104,7 @@ export default function ServicesPage() {
             <div className="space-y-6">
               {services.map((service) => (
                 <ScrollReveal key={service.id} delay={0.1}>
-                  <div className="bg-[#1A1A1A] border border-white/5 p-8 rounded-sm hover:border-[var(--color-gold)] transition-all group flex flex-col md:flex-row gap-8">
+                  <div className="bg-black/60 backdrop-blur-sm border border-white/5 p-8 rounded-sm hover:border-[var(--color-gold)] transition-all group flex flex-col md:flex-row gap-8">
                     <div className="shrink-0">
                       <div className="w-16 h-16 bg-[#121212] border border-white/5 rounded-sm flex items-center justify-center group-hover:bg-[var(--color-gold)] transition-colors">
                         <service.icon className="w-8 h-8 text-gray-500 group-hover:text-[#121212] transition-colors" />
@@ -123,7 +133,7 @@ export default function ServicesPage() {
 
           {/* Sticky Booking Form */}
           <div className="lg:col-span-1">
-            <div className="bg-[#1A1A1A] border border-white/5 p-8 rounded-sm shadow-2xl sticky top-32">
+            <div className="bg-black/60 backdrop-blur-sm border border-white/5 p-8 rounded-sm shadow-2xl sticky top-32">
               <h3 className="text-xl font-playfair font-bold text-white mb-6 flex items-center gap-3 border-b border-white/10 pb-4">
                 <Calendar className="w-6 h-6 text-[var(--color-gold)]" />
                 Book a Technician
@@ -180,6 +190,7 @@ export default function ServicesPage() {
         </div>
       </div>
       </ScrollReveal>
+      </div>
     </div>
   );
 }

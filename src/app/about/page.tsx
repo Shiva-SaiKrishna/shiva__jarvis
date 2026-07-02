@@ -20,6 +20,18 @@ import Section16CTA from "@/components/about/Section16CTA";
 export const metadata = {
   title: "About Us | Srinivasa Computers",
   description: "Technology Built on Trust, Innovation, and Excellence. Discover the story, mission, and enterprise capabilities of Srinivasa Computers.",
+  openGraph: {
+    title: "About Us | Srinivasa Computers",
+    description: "Technology Built on Trust, Innovation, and Excellence. Discover the story, mission, and enterprise capabilities of Srinivasa Computers.",
+    url: "https://srinivasa-computers.com/about",
+    images: [{ url: "/images/store-front.jpg", width: 1200, height: 630, alt: "Srinivasa Computers Storefront" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Us | Srinivasa Computers",
+    description: "Technology Built on Trust, Innovation, and Excellence. Discover the story, mission, and enterprise capabilities of Srinivasa Computers.",
+    images: ["/images/store-front.jpg"],
+  }
 };
 
 export default function AboutPage() {

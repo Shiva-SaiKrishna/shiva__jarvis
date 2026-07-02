@@ -53,7 +53,8 @@ export default function OfflineSalePage() {
       setLoading(false);
     };
     checkAdmin();
-  }, [router, supabase]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -52,6 +52,14 @@ export interface Order {
   updatedAt: string;
 }
 
+export interface CompatibilityMetadata {
+  wattage?: number;
+  socketType?: string;
+  ramType?: string;
+  psuRequirement?: number;
+  formFactor?: string;
+}
+
 export interface Product {
   id: string;
 
@@ -89,6 +97,8 @@ export interface Product {
   status: "Active" | "Inactive" | "OutOfStock";
 
   featured: boolean;
+
+  compatibilityMetadata?: CompatibilityMetadata;
 
   createdAt: string;
   updatedAt: string;

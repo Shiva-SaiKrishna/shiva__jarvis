@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { GraduationCap, HeartHandshake, Laptop } from "lucide-react";
-import ScrollReveal from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/shared/components/ui/ScrollReveal";
 
 const impacts = [
   {

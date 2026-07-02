@@ -17,12 +17,15 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 
 const SIDEBAR_ITEMS = [
-  { icon: LayoutDashboard, label: "Dashboard", href: "/admin" },
-  { icon: ShoppingCart, label: "Orders", href: "/admin/orders" },
+  { icon: LayoutDashboard, label: "Overview", href: "/admin" },
   { icon: Package, label: "Products", href: "/admin/products" },
+  { icon: ShoppingCart, label: "Orders", href: "/admin/orders" },
   { icon: Users, label: "Customers", href: "/admin/customers" },
   { icon: Archive, label: "Inventory", href: "/admin/inventory" },
+  { icon: Package, label: "Gaming Setups", href: "/admin/gaming-setups" },
   { icon: BarChart3, label: "Analytics", href: "/admin/analytics" },
+  { icon: LayoutDashboard, label: "Reports", href: "/admin/reports" },
+  { icon: Users, label: "Support", href: "/admin/support" },
   { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
 

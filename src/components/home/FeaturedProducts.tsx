@@ -99,6 +99,7 @@ export default function FeaturedProducts() {
             else if (p.name.toLowerCase().includes("laptop"))
               img = "/cat_laptops.png";
 
+            const numericPrice = typeof p.price === 'string' ? parseFloat(p.price.replace(/[^\d.]/g, "")) : p.price;
             return {
               id: p.id,
               name: p.name,
@@ -117,8 +118,8 @@ export default function FeaturedProducts() {
                 ? p.description.split(",").map((f: string) => f.trim()) // Split comma-separated features
                 : ["High Quality", "Warranty"],
               price:
-                p.price > 0
-                  ? `₹${p.price.toLocaleString("en-IN")}`
+                numericPrice > 0
+                  ? `₹${numericPrice.toLocaleString("en-IN")}`
                   : "Call for Price",
             };
           });

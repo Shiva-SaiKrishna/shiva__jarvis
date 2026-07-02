@@ -11,7 +11,7 @@ import {
   Clock
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import ScrollReveal from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/shared/components/ui/ScrollReveal";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({

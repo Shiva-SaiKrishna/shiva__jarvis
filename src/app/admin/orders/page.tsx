@@ -4,28 +4,77 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Order } from "@/types/schema";
 import { adaptOrder } from "@/lib/adapters";
-import { Search, Filter, Loader2, MoreHorizontal, FileText } from "lucide-react";
+import { Search, Filter, Loader2, MoreHorizontal, FileText, CheckCircle, Eye, X, Package } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
     async function fetchOrders() {
+      const { data: dbProducts } = await supabase.from("products").select("id, name");
+
       const { data } = await supabase
         .from("orders")
-        .select("*, order_items(*)")
+        .select("*, order_items(*), customers(*)")
         .order("created_at", { ascending: false });
         
       if (data) {
-        setOrders(data.map(adaptOrder));
+        setOrders(data.map(order => adaptOrder(order, dbProducts || [])));
       }
       setLoading(false);
+      
+      // Auto-approve if query param is present
+      const params = new URLSearchParams(window.location.search);
+      const approveId = params.get("approve");
+      if (approveId) {
+        handleAcceptPayment(approveId);
+        // Remove param from URL to prevent infinite approval loop on refresh
+        window.history.replaceState(null, "", window.location.pathname);
+      }
     }
     fetchOrders();
-  }, [supabase]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleAcceptPayment = async (orderId: string) => {
+    // Update order status in Supabase
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: "Processing" })
+      .eq("id", orderId);
+      
+    if (error) {
+      alert("Failed to update order status.");
+      console.error(error);
+      return;
+    }
+    
+    // Update local state
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, orderStatus: "Processing" } : o));
+  };
+
+  const handleStatusChange = async (orderId: string, newStatus: Order["orderStatus"]) => {
+    // Update order status in Supabase
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: newStatus })
+      .eq("id", orderId);
+      
+    if (error) {
+      alert("Failed to update order status.");
+      console.error(error);
+      return;
+    }
+    
+    // Update local state
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, orderStatus: newStatus } : o));
+  };
 
   const filteredOrders = orders.filter(o => 
     o.id.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -81,60 +130,171 @@ export default function OrdersPage() {
       {/* Data Table */}
       <div className="bg-[#111214] border border-[#1F2023] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse whitespace-nowrap">
+          <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#1F2023] bg-[#0B0B0C]/50">
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Order ID</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Date</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Customer</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Total</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Payment</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Status</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA] text-right">Actions</th>
+                <th className="px-4 py-4 text-xs font-medium text-[#A1A1AA]">Order ID</th>
+                <th className="px-4 py-4 text-xs font-medium text-[#A1A1AA]">Date</th>
+                <th className="px-4 py-4 text-xs font-medium text-[#A1A1AA]">Customer</th>
+                <th className="px-4 py-4 text-xs font-medium text-[#A1A1AA]">Total</th>
+                <th className="px-4 py-4 text-xs font-medium text-[#A1A1AA]">Payment</th>
+                <th className="px-4 py-4 text-xs font-medium text-[#A1A1AA]">Status</th>
+                <th className="px-4 py-4 text-xs font-medium text-[#A1A1AA] text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F2023]">
               {filteredOrders.map((order) => (
                 <tr key={order.id} className="hover:bg-[#1F2023]/50 transition-colors group">
-                  <td className="px-6 py-4">
+                  <td className="px-4 py-4">
                     <span className="text-sm font-bold text-white uppercase">#{order.id.substring(0, 8)}</span>
                     <p className="text-xs text-[#71717A] mt-0.5">{order.totalItems} items</p>
                   </td>
-                  <td className="px-6 py-4 text-sm text-[#A1A1AA]">
+                  <td className="px-4 py-4 text-sm text-[#A1A1AA]">
                     {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-4 py-4">
                     <p className="text-sm font-medium text-white">{order.customer.name}</p>
                     <p className="text-xs text-[#A1A1AA]">{order.shipping.city}, {order.shipping.state}</p>
                   </td>
-                  <td className="px-6 py-4 text-sm font-bold text-white">₹{order.pricing.totalAmount.toLocaleString("en-IN")}</td>
-                  <td className="px-6 py-4 text-sm text-[#A1A1AA]">
+                  <td className="px-4 py-4 text-sm font-bold text-white">{"\u20B9"}{order.pricing.totalAmount.toLocaleString("en-IN")}</td>
+                  <td className="px-4 py-4 text-sm text-[#A1A1AA]">
                     <div className="flex items-center gap-1.5">
                       <div className={`w-2 h-2 rounded-full ${order.payment.status === 'Paid' ? 'bg-[#22C55E]' : 'bg-orange-500'}`}></div>
                       {order.payment.method}
                     </div>
                   </td>
-                  <td className="px-6 py-4">
-                    <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(order.orderStatus)}`}>
-                      {order.orderStatus}
-                    </span>
+                  <td className="px-4 py-4">
+                    <select
+                      value={order.orderStatus}
+                      onChange={(e) => handleStatusChange(order.id, e.target.value as Order["orderStatus"])}
+                      className={`outline-none cursor-pointer px-2 py-1 rounded-full text-xs font-medium border border-transparent hover:border-[#3F3F46] focus:border-[#C8A96B] transition-colors ${getStatusColor(order.orderStatus)}`}
+                    >
+                      <option value="Pending" className="bg-[#111214] text-white">Pending</option>
+                      <option value="Processing" className="bg-[#111214] text-white">Processing</option>
+                      <option value="Shipped" className="bg-[#111214] text-white">Shipped</option>
+                      <option value="Delivered" className="bg-[#111214] text-white">Delivered</option>
+                      <option value="Cancelled" className="bg-[#111214] text-white">Cancelled</option>
+                    </select>
                   </td>
-                  <td className="px-6 py-4 text-right">
-                    <button className="text-[#71717A] hover:text-white transition-colors opacity-0 group-hover:opacity-100">
-                      <FileText className="w-5 h-5 ml-auto" />
-                    </button>
+                  <td className="px-4 py-4 text-right">
+                    <div className="flex items-center justify-end gap-2">
+                      {order.orderStatus === "Pending" && order.payment.method === "UPI" && (
+                        <button 
+                          onClick={() => handleAcceptPayment(order.id)}
+                          className="bg-[#22C55E]/10 text-[#22C55E] hover:bg-[#22C55E]/20 px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-colors opacity-0 group-hover:opacity-100"
+                          title="Accept WhatsApp Payment"
+                        >
+                          <CheckCircle className="w-3 h-3" /> Accept
+                        </button>
+                      )}
+                      <button 
+                        onClick={() => { setSelectedOrder(order); setIsModalOpen(true); }}
+                        className="w-8 h-8 rounded-md inline-flex items-center justify-center bg-[#1F2023] text-[#A1A1AA] hover:text-white transition-colors opacity-0 group-hover:opacity-100"
+                        title="View Order Details"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
               {filteredOrders.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-6 py-8 text-center text-[#A1A1AA]">No orders found.</td>
+                  <td colSpan={7} className="px-4 py-8 text-center text-[#A1A1AA]">No orders found.</td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
       </div>
+
+      {/* Order Details Modal */}
+      <AnimatePresence>
+        {isModalOpen && selectedOrder && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsModalOpen(false)}
+              className="absolute inset-0 bg-[#0B0B0C]/80 backdrop-blur-sm"
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-2xl bg-[#111214] border border-[#1F2023] shadow-2xl rounded-xl overflow-hidden flex flex-col max-h-[90vh]"
+            >
+              <div className="p-6 border-b border-[#1F2023] flex justify-between items-center bg-[#0B0B0C] shrink-0">
+                <div>
+                  <h2 className="text-lg font-bold text-white">Order Details</h2>
+                  <p className="text-sm text-[#A1A1AA] mt-1">#{selectedOrder.id.substring(0, 8).toUpperCase()} • {selectedOrder.customer.name}</p>
+                </div>
+                <button onClick={() => setIsModalOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-[#1F2023] text-[#A1A1AA] hover:text-white transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-6 overflow-y-auto bg-[#111214]">
+                <div className="space-y-6">
+                  
+                  {/* Address & Payment Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="bg-[#0B0B0C] border border-[#1F2023] rounded-lg p-4">
+                      <p className="text-xs font-bold text-[#A1A1AA] uppercase tracking-widest mb-2">Shipping Details</p>
+                      <p className="text-sm text-white">{selectedOrder.customer.name}</p>
+                      <p className="text-sm text-[#A1A1AA] mt-1">{selectedOrder.shipping.address}</p>
+                      <p className="text-sm text-[#A1A1AA]">{selectedOrder.shipping.city}, {selectedOrder.shipping.state} {selectedOrder.shipping.pincode}</p>
+                      <p className="text-sm text-[#A1A1AA] mt-2">📞 {selectedOrder.customer.phone}</p>
+                    </div>
+                    <div className="bg-[#0B0B0C] border border-[#1F2023] rounded-lg p-4">
+                      <p className="text-xs font-bold text-[#A1A1AA] uppercase tracking-widest mb-2">Payment Details</p>
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-sm text-[#A1A1AA]">Method</span>
+                        <span className="text-sm font-medium text-white">{selectedOrder.payment.method}</span>
+                      </div>
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="text-sm text-[#A1A1AA]">Status</span>
+                        <span className={`text-sm font-medium ${selectedOrder.payment.status === 'Paid' ? 'text-[#22C55E]' : 'text-orange-500'}`}>{selectedOrder.payment.status}</span>
+                      </div>
+                      <div className="flex justify-between items-center pt-2 mt-2 border-t border-[#1F2023]">
+                        <span className="text-sm font-bold text-white">Total Paid</span>
+                        <span className="text-sm font-bold text-white">{"\u20B9"}{selectedOrder.pricing.totalAmount.toLocaleString("en-IN")}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Products List */}
+                  <div>
+                    <h3 className="text-sm font-bold text-white mb-3">Ordered Items ({selectedOrder.totalItems})</h3>
+                    <div className="space-y-3">
+                      {selectedOrder.products.map((item, idx) => (
+                        <div key={idx} className="flex items-center justify-between bg-[#0B0B0C] border border-[#1F2023] rounded-lg p-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-md bg-[#111214] border border-[#1F2023] flex items-center justify-center p-1 shrink-0">
+                              {item.image ? (
+                                <img src={item.image} alt={item.name} className="object-contain w-full h-full" />
+                              ) : (
+                                <Package className="w-6 h-6 text-[#A1A1AA]" />
+                              )}
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-white line-clamp-1">{item.name}</p>
+                              <p className="text-xs text-[#A1A1AA] mt-0.5">{item.quantity} x {"\u20B9"}{item.price.toLocaleString("en-IN")}</p>
+                            </div>
+                          </div>
+                          <p className="text-sm font-bold text-white shrink-0">{"\u20B9"}{item.subtotal.toLocaleString("en-IN")}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }

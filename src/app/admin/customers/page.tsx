@@ -4,27 +4,33 @@ import { useEffect, useState, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Order } from "@/types/schema";
 import { adaptOrder } from "@/lib/adapters";
-import { Search, Loader2, User, Mail, Phone, MapPin } from "lucide-react";
+import { Search, Loader2, User, Mail, Phone, MapPin, Eye, X, Package } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function CustomersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
     async function fetchOrders() {
+      const { data: dbProducts } = await supabase.from("products").select("id, name");
+
       const { data } = await supabase
         .from("orders")
-        .select("*, order_items(*)");
+        .select("*, order_items(*), customers(*)");
         
       if (data) {
-        setOrders(data.map(adaptOrder));
+        setOrders(data.map(order => adaptOrder(order, dbProducts || [])));
       }
       setLoading(false);
     }
     fetchOrders();
-  }, [supabase]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const uniqueCustomers = useMemo(() => {
     const customerMap = new Map();
@@ -100,6 +106,7 @@ export default function CustomersPage() {
                 <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Total Spent</th>
                 <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Total Orders</th>
                 <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Last Order</th>
+                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA] text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#1F2023]">
@@ -129,11 +136,20 @@ export default function CustomersPage() {
                   <td className="px-6 py-4 text-sm text-[#A1A1AA]">
                     {new Date(customer.lastOrderDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </td>
+                  <td className="px-6 py-4 text-right">
+                    <button 
+                      onClick={() => { setSelectedCustomer(customer); setIsModalOpen(true); }}
+                      className="w-8 h-8 rounded-md inline-flex items-center justify-center bg-[#1F2023] text-[#A1A1AA] hover:text-white transition-colors opacity-0 group-hover:opacity-100"
+                      title="View Order History"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                  </td>
                 </tr>
               ))}
               {filteredCustomers.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-[#A1A1AA]">
+                  <td colSpan={7} className="px-6 py-12 text-center text-[#A1A1AA]">
                     <User className="w-12 h-12 mx-auto mb-3 opacity-20" />
                     <p>No customers found matching &quot;{searchTerm}&quot;</p>
                   </td>
@@ -143,6 +159,94 @@ export default function CustomersPage() {
           </table>
         </div>
       </div>
+
+      {/* Order History Modal */}
+      <AnimatePresence>
+        {isModalOpen && selectedCustomer && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsModalOpen(false)}
+              className="absolute inset-0 bg-[#0B0B0C]/80 backdrop-blur-sm"
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-4xl bg-[#111214] border border-[#1F2023] shadow-2xl rounded-xl overflow-hidden flex flex-col max-h-[90vh]"
+            >
+              <div className="p-6 border-b border-[#1F2023] flex justify-between items-center bg-[#0B0B0C] shrink-0">
+                <div>
+                  <h2 className="text-lg font-bold text-white">Order History</h2>
+                  <p className="text-sm text-[#A1A1AA] mt-1">{selectedCustomer.name}</p>
+                </div>
+                <button onClick={() => setIsModalOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-[#1F2023] text-[#A1A1AA] hover:text-white transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-6 overflow-y-auto bg-[#111214]">
+                <div className="space-y-4">
+                  {orders.filter(o => o.customer.name === selectedCustomer.name).map((order) => (
+                    <div key={order.id} className="bg-[#0B0B0C] border border-[#1F2023] rounded-lg p-4">
+                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-[#1F2023] pb-4 mb-4">
+                        <div>
+                          <p className="text-sm font-bold text-white">Order #{order.id.substring(0, 8).toUpperCase()}</p>
+                          <p className="text-xs text-[#A1A1AA] mt-1">
+                            {new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
+                            order.orderStatus === 'Delivered' ? 'bg-[#22C55E]/10 text-[#22C55E]' :
+                            order.orderStatus === 'Cancelled' ? 'bg-red-500/10 text-red-500' :
+                            'bg-orange-500/10 text-orange-500'
+                          }`}>
+                            {order.orderStatus}
+                          </span>
+                          <span className="text-sm font-bold text-white">
+                            {"\u20B9"}{order.pricing.totalAmount.toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        {order.products.map((item, idx) => (
+                          <div key={idx} className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-md bg-[#111214] border border-[#1F2023] flex items-center justify-center p-1 shrink-0">
+                                {item.image ? (
+                                  <img src={item.image} alt={item.name} className="object-contain w-full h-full" />
+                                ) : (
+                                  <Package className="w-5 h-5 text-[#A1A1AA]" />
+                                )}
+                              </div>
+                              <div>
+                                <p className="text-sm font-medium text-white line-clamp-1">{item.name}</p>
+                                <p className="text-xs text-[#A1A1AA]">{item.quantity} x {"\u20B9"}{item.price.toLocaleString("en-IN")}</p>
+                              </div>
+                            </div>
+                            <p className="text-sm font-medium text-white">{"\u20B9"}{item.subtotal.toLocaleString("en-IN")}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {orders.filter(o => o.customer.name === selectedCustomer.name).length === 0 && (
+                    <div className="text-center py-8">
+                      <p className="text-[#A1A1AA]">No orders found for this customer.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }

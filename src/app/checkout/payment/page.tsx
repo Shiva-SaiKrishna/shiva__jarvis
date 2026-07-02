@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { createClient } from "@/lib/supabase/client";
@@ -15,6 +16,7 @@ export default function PaymentPortalPage() {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
   const [method, setMethod] = useState("card");
+  const [waitingForAdmin, setWaitingForAdmin] = useState(false);
   
   const [formData, setFormData] = useState<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
   const [user, setUser] = useState<any>(null); // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -82,6 +84,26 @@ export default function PaymentPortalPage() {
       const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
       if (itemsError) throw itemsError;
 
+      // 3.5 Deduct Stock from Inventory
+      for (const item of cart) {
+        // We use string or number IDs depending on if it's a gaming setup or standard product
+        const { data: productData, error: productError } = await supabase
+          .from("products")
+          .select("stock")
+          .eq("id", item.id)
+          .single();
+        
+        if (!productError && productData) {
+          const currentStock = productData.stock || 0;
+          const newStock = Math.max(0, currentStock - item.quantity); // Prevent negative stock
+          
+          await supabase
+            .from("products")
+            .update({ stock: newStock })
+            .eq("id", item.id);
+        }
+      }
+
       // 4. Update user address if provided
       if (formData.address) {
         await supabase.from("customers").upsert({
@@ -92,16 +114,43 @@ export default function PaymentPortalPage() {
         });
       }
 
-      // 5. Clean up and Success
-      sessionStorage.removeItem("checkoutData");
-      clearCart();
-      router.push(`/checkout/success?order_id=${order.id}`);
+      // 5. Success Routing or WhatsApp Flow
+      if (method === "upi") {
+        // Open WhatsApp in new tab
+        const origin = window.location.origin;
+        const waMessage = encodeURIComponent(`Hello! I just paid ₹${total.toLocaleString("en-IN")} via PhonePe for Order ID: ${order.id}. Here is my screenshot.\n\n✅ Admin Approve Link:\n${origin}/admin/orders?approve=${order.id}`);
+        window.open(`https://wa.me/916305620529?text=${waMessage}`, "_blank");
+        
+        // Wait for Admin
+        setWaitingForAdmin(true);
+        setProcessing(false);
+
+        // Listen for Admin Approval in Supabase
+        const channel = supabase
+          .channel(`order-updates-${order.id}`)
+          .on(
+            "postgres_changes",
+            { event: "UPDATE", schema: "public", table: "orders", filter: `id=eq.${order.id}` },
+            (payload) => {
+              if (payload.new.status === "Processing" || payload.new.status === "Paid") {
+                sessionStorage.removeItem("checkoutData");
+                clearCart();
+                supabase.removeChannel(channel);
+                router.push(`/checkout/success?order_id=${order.id}`);
+              }
+            }
+          )
+          .subscribe();
+      } else {
+        // Direct success for card
+        sessionStorage.removeItem("checkoutData");
+        clearCart();
+        router.push(`/checkout/success?order_id=${order.id}`);
+      }
 
     } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
       console.error("Payment Processing Error:", err);
-      // Even if DB fails, simulate a failure portal page route for the pipeline
       router.push("/checkout/failure");
-    } finally {
       setProcessing(false);
     }
   };
@@ -111,6 +160,22 @@ export default function PaymentPortalPage() {
   };
 
   if (loading) return <div className="min-h-screen bg-[#121212] flex items-center justify-center text-[var(--color-gold)] font-bold uppercase tracking-widest text-xs">Initializing Secure Gateway...</div>;
+
+  if (waitingForAdmin) return (
+    <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center text-white font-source-sans px-6 text-center">
+      <Smartphone className="w-16 h-16 text-[var(--color-gold)] mb-6 animate-pulse" />
+      <h1 className="text-3xl font-playfair font-bold mb-4">Waiting for Payment Verification...</h1>
+      <p className="text-gray-400 max-w-md mx-auto leading-relaxed">
+        Please share your payment screenshot on the WhatsApp chat that just opened. 
+        Once our admin verifies the payment, this page will automatically update and redirect you.
+      </p>
+      <div className="mt-8 flex gap-2">
+        <span className="w-2 h-2 bg-[var(--color-gold)] rounded-full animate-bounce"></span>
+        <span className="w-2 h-2 bg-[var(--color-gold)] rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></span>
+        <span className="w-2 h-2 bg-[var(--color-gold)] rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></span>
+      </div>
+    </div>
+  );
 
   return (
     <div className="bg-[#121212] min-h-screen pt-24 pb-20 text-white font-source-sans">
@@ -179,12 +244,10 @@ export default function PaymentPortalPage() {
 
           {method === 'upi' && (
             <div className="mb-8 bg-[#121212] p-6 border border-white/5 rounded-sm flex flex-col items-center justify-center">
-              <div className="w-48 h-48 bg-white p-2 rounded-sm mb-4">
-                <img src="/qr_placeholder.png" alt="UPI QR Code" className="w-full h-full object-cover opacity-20" />
-                <p className="text-black text-center text-xs font-bold mt-[-50%]">Scan to Pay</p>
+              <div className="w-48 h-56 bg-white p-0 rounded-sm mb-4 relative overflow-hidden flex items-center justify-center">
+                <Image src="/phonepe-qr.jpg" alt="PhonePe QR Code" fill className="object-cover object-center scale-110" />
               </div>
-              <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">Or enter UPI ID</p>
-              <input type="text" placeholder="username@upi" className="mt-3 w-full max-w-xs bg-transparent border-b border-white/10 pb-2 text-white outline-none focus:border-[var(--color-gold)] text-center" />
+              <p className="text-xs text-[var(--color-gold)] font-bold uppercase tracking-widest text-center">Scan to Pay via PhonePe or any UPI App</p>
             </div>
           )}
 
@@ -196,7 +259,11 @@ export default function PaymentPortalPage() {
               disabled={processing}
               className="w-full py-4 flex items-center justify-center gap-2 bg-[var(--color-gold)] text-[#121212] font-bold uppercase tracking-widest text-sm transition-colors hover:bg-white disabled:opacity-50 rounded-sm"
             >
-              {processing ? "Processing Securely..." : <><Lock className="w-4 h-4" /> Pay ₹{total.toLocaleString("en-IN")}</>}
+              {processing ? "Processing..." : (
+                method === 'upi' 
+                  ? <><Smartphone className="w-4 h-4" /> Confirm Payment & Share Screenshot</>
+                  : <><Lock className="w-4 h-4" /> Pay ₹{total.toLocaleString("en-IN")}</>
+              )}
             </button>
             <button
               onClick={handlePaymentFailure}

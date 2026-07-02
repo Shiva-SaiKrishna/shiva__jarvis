@@ -8,7 +8,9 @@ import {
   ShieldCheck,
   LogOut,
   Package,
+  CheckCircle2,
 } from "lucide-react";
+import { motion } from "framer-motion";
 import Image from "next/image";
 
 export default function ProfilePage() {
@@ -60,11 +62,54 @@ export default function ProfilePage() {
             });
           }
 
+          // Fallback map for mock test items and Custom Builder components that aren't in the DB
+          const fallbackMockMap: Record<string, string> = {
+            "22222222": "Custom PC Build (Tier 2)",
+            "00000000": "Custom PC Build (Tier 1)",
+            "11111111": "Gaming Accessory Bundle",
+            "mb-mock-1": "ASUS ROG STRIX Z790-F Gaming",
+            "mb-mock-2": "GIGABYTE X670E AORUS MASTER",
+            "mb-mock-3": "MSI MEG Z790 GODLIKE",
+            "cpu-mock-1": "Intel Core i9-14900K",
+            "cpu-mock-2": "AMD Ryzen 9 7950X3D",
+            "cpu-mock-3": "Intel Core i7-14700K",
+            "gpu-mock-1": "NVIDIA GeForce RTX 4090",
+            "gpu-mock-2": "AMD Radeon RX 7900 XTX",
+            "gpu-mock-3": "NVIDIA GeForce RTX 4080",
+            "ram-mock-1": "Corsair Dominator Platinum 64GB DDR5",
+            "ram-mock-2": "G.Skill Trident Z5 RGB 32GB DDR5",
+            "mon-mock-1": "Alienware 34 Curved QD-OLED",
+            "mon-mock-2": "ASUS ROG Swift 27",
+            "kb-mock-1": "Wooting 60HE",
+            "kb-mock-2": "Corsair K100 RGB",
+            "kb-mock-3": "Logitech G915 TKL",
+            "mouse-mock-1": "Finalmouse Starlight Pro",
+            "mouse-mock-2": "Logitech G Pro X Superlight 2",
+            "mouse-mock-3": "Razer DeathAdder V3 Pro",
+          };
+
           // Map to match the existing UI state format roughly
           const formattedOrders = (ordersData || []).map((o) => ({
             orderId: o.id.substring(0, 8),
             items: o.order_items.map((i: any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
-              const productName = productMap[i.product_id] || `Item ${i.product_id.substring(0, 8)}`;
+              const pid = i.product_id ? String(i.product_id).trim() : "";
+              
+              // Handle known dummy IDs even if they are embedded in a longer string
+              let productName = productMap[pid];
+              if (!productName) {
+                if (pid.includes("22222222")) productName = "Custom PC Build (Tier 2)";
+                else if (pid.includes("00000000")) productName = "Custom PC Build (Tier 1)";
+                else if (pid.includes("11111111")) productName = "Gaming Accessory Bundle";
+                else productName = fallbackMockMap[pid];
+              }
+
+              if (!productName) {
+                if (pid.startsWith("custom-build-")) {
+                  productName = "Custom PC Ecosystem Build";
+                } else {
+                  productName = "Custom PC Component";
+                }
+              }
               let img = "/ease-1000.png"; // Default
               if (productName.toLowerCase().includes("inx")) img = "/inx-4000.png";
               else if (productName.toLowerCase().includes("laserjet")) img = "/hp_laserjet_m126nw.png";
@@ -116,19 +161,30 @@ export default function ProfilePage() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-[#121212] py-24 px-6 text-white relative">
-      <div className="absolute inset-0 z-0 opacity-10 pointer-events-none mix-blend-overlay" style={{
+    <div className="relative min-h-screen pt-24 pb-20 px-6 text-white overflow-hidden">
+      {/* Background Image */}
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <Image
+          src="/images/categories-bg.png"
+          alt="Background"
+          fill
+          className="object-cover opacity-80"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#121212]/80 via-[#121212]/30 to-[#121212]/80 z-10" />
+      </div>
+
+      <div className="absolute inset-0 z-10 opacity-20 pointer-events-none mix-blend-overlay" style={{
         backgroundImage: 'radial-gradient(circle at 100% 0%, var(--color-gold) 0%, transparent 40%)',
         backgroundSize: '100% 100%'
       }}></div>
 
-      <div className="max-w-5xl mx-auto relative z-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 border-b border-white/5 pb-6">
+      <div className="max-w-5xl mx-auto relative z-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 border-b border-white/20 pb-6">
           <div>
-            <p className="text-[10px] font-inter font-bold text-[var(--color-gold)] uppercase tracking-widest mb-2">
+            <p className="text-[10px] font-inter font-bold text-[var(--color-gold)] uppercase tracking-widest mb-2 drop-shadow-md">
               Dashboard
             </p>
-            <h1 className="text-4xl md:text-5xl font-playfair font-bold text-white leading-tight">
+            <h1 className="text-4xl md:text-5xl font-playfair font-bold text-white leading-tight drop-shadow-lg">
               My Account
             </h1>
           </div>
@@ -143,20 +199,20 @@ export default function ProfilePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
           {/* Profile Sidebar */}
           <div className="lg:col-span-1 space-y-8">
-            <div className="bg-[#1A1A1A] border border-white/5 p-10 shadow-2xl rounded-sm text-center relative overflow-hidden">
-              <div className="w-24 h-24 bg-[#121212] border border-[var(--color-gold)] flex items-center justify-center text-[var(--color-gold)] text-4xl font-playfair font-bold mx-auto mb-6 rounded-full shadow-[0_0_20px_rgba(212,175,55,0.15)]">
+            <div className="bg-white/10 backdrop-blur-2xl border border-white/20 p-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-2xl text-center relative overflow-hidden">
+              <div className="w-24 h-24 bg-white/10 backdrop-blur-md border border-[var(--color-gold)] flex items-center justify-center text-[var(--color-gold)] text-4xl font-playfair font-bold mx-auto mb-6 rounded-full shadow-[0_0_20px_rgba(212,175,55,0.3)]">
                 {(profile?.full_name || user.email).charAt(0).toUpperCase()}
               </div>
-              <h2 className="text-2xl font-playfair font-bold text-white mb-2">
+              <h2 className="text-2xl font-playfair font-bold text-white mb-2 drop-shadow-md">
                 {profile?.full_name || "New Customer"}
               </h2>
-              <p className="text-gray-500 text-[10px] font-inter font-bold tracking-widest uppercase truncate mb-8">
+              <p className="text-gray-300 text-[10px] font-inter font-bold tracking-widest uppercase truncate mb-8 drop-shadow-sm">
                 {user.email}
               </p>
 
-              <div className="space-y-5 pt-8 border-t border-white/5 text-left">
-                <div className="flex items-center gap-4 text-gray-400">
-                  <div className="w-8 h-8 bg-[#121212] rounded-full flex items-center justify-center shrink-0">
+              <div className="space-y-5 pt-8 border-t border-white/20 text-left">
+                <div className="flex items-center gap-4 text-gray-200">
+                  <div className="w-8 h-8 bg-white/10 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center shrink-0">
                     <Mail className="w-3.5 h-3.5 text-[var(--color-gold)]" />
                   </div>
                   <span className="text-[10px] font-inter font-bold uppercase tracking-widest truncate">
@@ -164,8 +220,8 @@ export default function ProfilePage() {
                   </span>
                 </div>
                 {profile?.phone && (
-                  <div className="flex items-center gap-4 text-gray-400">
-                    <div className="w-8 h-8 bg-[#121212] rounded-full flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-4 text-gray-200">
+                    <div className="w-8 h-8 bg-white/10 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center shrink-0">
                       <ShieldCheck className="w-3.5 h-3.5 text-[var(--color-gold)]" />
                     </div>
                     <span className="text-[10px] font-inter font-bold uppercase tracking-widest">
@@ -179,7 +235,7 @@ export default function ProfilePage() {
 
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-12">
-            <div className="bg-[#1A1A1A] border border-white/5 p-10 shadow-2xl rounded-sm">
+            <div className="bg-white/10 backdrop-blur-2xl border border-white/20 p-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-2xl">
               <h3 className="text-xl font-playfair font-bold text-white mb-8 border-b border-white/5 pb-4 flex items-center gap-3">
                 <Package className="w-5 h-5 text-[var(--color-gold)]" /> Recent Orders
               </h3>
@@ -190,47 +246,101 @@ export default function ProfilePage() {
                     You haven&apos;t placed any orders yet
                   </div>
                 ) : (
-                  orders.map((order, idx) => (
+                  orders.map((order, idx) => {
+                    const steps = ["Pending", "Processing", "Shipped", "Delivered"];
+                    const currentStatus = order.status || "Pending";
+                    const currentIndex = steps.findIndex(s => s.toLowerCase() === currentStatus.toLowerCase());
+                    const isCancelled = currentStatus.toLowerCase() === "cancelled";
+
+                    return (
                     <div
                       key={idx}
-                      className="p-8 bg-[#121212] border border-white/5 flex flex-col md:flex-row items-start md:items-center justify-between group hover:border-[var(--color-gold)] transition-colors gap-6 rounded-sm shadow-xl"
+                      className="p-8 bg-white/5 border border-white/20 flex flex-col group hover:border-[var(--color-gold)] hover:bg-white/10 transition-all gap-8 rounded-2xl shadow-xl"
                     >
-                      <div className="flex flex-col gap-4">
-                        <p className="text-[10px] font-inter font-bold text-[var(--color-gold)] uppercase tracking-widest">
-                          Order {order.orderId} •{" "}
-                          <span className="text-gray-500">{new Date(order.date).toLocaleDateString()}</span>
-                        </p>
-                        {order.items.map((item: any, iIdx: number) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
-                          <div key={iIdx} className="flex items-center gap-5">
-                            <div className="w-16 h-16 bg-[#1A1A1A] flex items-center justify-center shrink-0 rounded-sm p-2">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={item.image} alt={item.name} className="w-full h-full object-contain filter drop-shadow-md" />
+                      <div className="flex flex-col md:flex-row items-start md:items-center justify-between w-full gap-6">
+                        <div className="flex flex-col gap-4">
+                          <p className="text-[10px] font-inter font-bold text-[var(--color-gold)] uppercase tracking-widest">
+                            Order {order.orderId} •{" "}
+                            <span className="text-gray-500">{new Date(order.date).toLocaleDateString()}</span>
+                          </p>
+                          {order.items.map((item: any, iIdx: number) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
+                            <div key={iIdx} className="flex items-center gap-5">
+                              <div className="w-16 h-16 bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 rounded-xl p-2 shadow-inner">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={item.image} alt={item.name} className="w-full h-full object-contain filter drop-shadow-md" />
+                              </div>
+                              <h4 className="text-base font-playfair font-bold text-white">
+                                {item.name} <span className="text-gray-500 text-xs font-inter uppercase tracking-widest ml-2">(x{item.quantity})</span>
+                              </h4>
                             </div>
-                            <h4 className="text-base font-playfair font-bold text-white">
-                              {item.name} <span className="text-gray-500 text-xs font-inter uppercase tracking-widest ml-2">(x{item.quantity})</span>
-                            </h4>
+                          ))}
+                        </div>
+                        <div className="text-left md:text-right w-full md:w-auto mt-2 md:mt-0 border-t md:border-t-0 border-white/5 pt-4 md:pt-0">
+                          <p className="text-2xl font-playfair font-bold text-[var(--color-gold)]">
+                            {order.total}
+                          </p>
+                          <p className={`text-[10px] font-inter font-bold uppercase tracking-widest mt-2 inline-block px-3 py-1.5 rounded-sm ${
+                            order.status?.toLowerCase() === 'pending' ? 'text-yellow-400 bg-yellow-400/10' : 
+                            order.status?.toLowerCase() === 'cancelled' ? 'text-red-400 bg-red-400/10' : 
+                            'text-green-400 bg-green-400/10'
+                          }`}>
+                            {order.status || 'Completed'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Visual Order Tracker */}
+                      {!isCancelled && (
+                        <div className="w-full mt-4 pt-10 pb-4 border-t border-white/10 hidden sm:block">
+                          <div className="relative flex items-center justify-between px-8">
+                            {/* Track Background */}
+                            <div className="absolute left-8 right-8 top-1/2 -translate-y-1/2 h-1 bg-white/5 rounded-full" />
+                            {/* Active Track */}
+                            <div 
+                              className="absolute left-8 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-[var(--color-gold)] to-yellow-500 rounded-full transition-all duration-1000 ease-out"
+                              style={{ width: `calc(${(Math.max(currentIndex, 0) / (steps.length - 1)) * 100}% - ${currentIndex === 0 ? 0 : 4}rem)` }}
+                            />
+                            
+                            {steps.map((step, stepIdx) => {
+                              const isCompleted = stepIdx <= currentIndex;
+                              const isCurrent = stepIdx === currentIndex;
+                              return (
+                                <div key={step} className="relative z-10 flex flex-col items-center">
+                                  <motion.div 
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{ delay: stepIdx * 0.1, type: "spring", stiffness: 200 }}
+                                    className={`w-8 h-8 rounded-full flex items-center justify-center border-[3px] transition-all duration-500 shadow-xl ${
+                                      isCompleted 
+                                        ? 'bg-[#121212] border-[var(--color-gold)] shadow-[0_0_15px_rgba(212,175,55,0.4)]' 
+                                        : 'bg-[#1a1a1a] border-white/10'
+                                    } ${isCurrent ? 'ring-4 ring-[var(--color-gold)]/20 scale-110' : ''}`}
+                                  >
+                                    {isCompleted ? (
+                                      <CheckCircle2 className="w-4 h-4 text-[var(--color-gold)]" />
+                                    ) : (
+                                      <div className="w-2 h-2 rounded-full bg-white/20" />
+                                    )}
+                                  </motion.div>
+                                  <span className={`absolute top-12 text-[10px] font-inter font-bold uppercase tracking-widest whitespace-nowrap transition-colors duration-500 ${
+                                    isCurrent ? 'text-[var(--color-gold)] drop-shadow-md' : 
+                                    isCompleted ? 'text-gray-300' : 'text-gray-600'
+                                  }`}>
+                                    {step}
+                                  </span>
+                                </div>
+                              );
+                            })}
                           </div>
-                        ))}
-                      </div>
-                      <div className="text-left md:text-right w-full md:w-auto mt-2 md:mt-0 border-t md:border-t-0 border-white/5 pt-4 md:pt-0">
-                        <p className="text-2xl font-playfair font-bold text-[var(--color-gold)]">
-                          {order.total}
-                        </p>
-                        <p className={`text-[10px] font-inter font-bold uppercase tracking-widest mt-2 inline-block px-3 py-1.5 rounded-sm ${
-                          order.status?.toLowerCase() === 'pending' ? 'text-yellow-400 bg-yellow-400/10' : 
-                          order.status?.toLowerCase() === 'cancelled' ? 'text-red-400 bg-red-400/10' : 
-                          'text-green-400 bg-green-400/10'
-                        }`}>
-                          {order.status || 'Completed'}
-                        </p>
-                      </div>
+                        </div>
+                      )}
                     </div>
-                  ))
+                  )})
                 )}
               </div>
             </div>
 
-            <div className="bg-[#1A1A1A] border border-white/5 p-10 shadow-2xl rounded-sm">
+            <div className="bg-white/10 backdrop-blur-2xl border border-white/20 p-10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-2xl">
               <h3 className="text-xl font-playfair font-bold text-white mb-6 border-b border-white/5 pb-4">
                 Shipping Address
               </h3>

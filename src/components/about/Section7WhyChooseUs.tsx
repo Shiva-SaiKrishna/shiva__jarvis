@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
-import ScrollReveal from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/shared/components/ui/ScrollReveal";
 
 const benefits = [
   "100% Genuine Corporate Hardware",

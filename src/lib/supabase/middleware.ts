@@ -34,7 +34,45 @@ export async function updateSession(request: NextRequest) {
   });
 
   // refreshing the auth token
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  // Route protection
+  const url = request.nextUrl.clone();
+  const isAdminRoute = url.pathname.startsWith("/admin");
+  const isAdminApiRoute = url.pathname.startsWith("/api/admin") || url.pathname.startsWith("/api/reports");
+
+  if (isAdminRoute || isAdminApiRoute) {
+    if (!user) {
+      if (isAdminApiRoute) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+      url.pathname = "/auth";
+      return NextResponse.redirect(url);
+    }
+
+    // Enterprise RBAC Admin Check
+    let isAdmin = user.email === "banswadashivasaikrishna@gmail.com";
+    
+    if (!isAdmin) {
+      const { data: customerData } = await supabase
+        .from("customers")
+        .select("is_admin")
+        .eq("id", user.id)
+        .single();
+        
+      if (customerData?.is_admin) {
+        isAdmin = true;
+      }
+    }
+
+    if (!isAdmin) {
+      if (isAdminApiRoute) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      url.pathname = "/";
+      return NextResponse.redirect(url);
+    }
+  }
 
   return supabaseResponse;
 }

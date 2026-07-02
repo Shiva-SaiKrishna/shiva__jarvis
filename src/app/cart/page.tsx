@@ -98,23 +98,33 @@ export default function CartPage() {
   };
 
   const subtotal = cart.reduce((acc, item) => acc + (getNumericPrice(item.price) * item.quantity), 0);
-  const shippingEstimate = subtotal > 10000 ? 0 : 500;
+  const hasCallForPriceItems = cart.some(item => getNumericPrice(item.price) === 0);
+  const shippingEstimate = hasCallForPriceItems ? 0 : 700;
   const finalTotal = subtotal + shippingEstimate;
 
   if (cart.length === 0) {
     return (
-      <div className="bg-[#121212] min-h-screen pt-24 pb-20 text-white">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <div className="relative min-h-screen pt-24 pb-20 text-white overflow-hidden">
+        <div className="fixed inset-0 z-0 pointer-events-none">
+          <Image
+            src="/images/categories-bg.png"
+            alt="Background"
+            fill
+            className="object-cover opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#121212]/80 via-[#121212]/30 to-[#121212]/80 z-10" />
+        </div>
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
           <p className="text-[10px] font-inter font-bold text-gray-500 uppercase tracking-widest mb-4">
             Home / Shopping Cart
           </p>
-          <h1 className="text-4xl md:text-5xl font-playfair font-bold text-white mb-12">
+          <h1 className="text-4xl md:text-5xl font-playfair font-bold text-white mb-12 drop-shadow-lg">
             Your Cart
           </h1>
 
-          <div className="bg-[#1A1A1A] border border-white/5 p-16 flex flex-col items-center justify-center text-center rounded-sm">
-            <div className="w-24 h-24 bg-[#121212] border border-white/5 rounded-full flex items-center justify-center mb-8">
-              <ShoppingBag className="w-10 h-10 text-gray-600" />
+          <div className="bg-white/10 backdrop-blur-2xl border border-white/20 p-16 flex flex-col items-center justify-center text-center rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+            <div className="w-24 h-24 bg-white/10 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center mb-8 shadow-inner">
+              <ShoppingBag className="w-10 h-10 text-white" />
             </div>
             <h2 className="text-3xl font-playfair font-bold text-white mb-4">
               Your cart is empty
@@ -147,39 +157,48 @@ export default function CartPage() {
   }
 
   return (
-    <div className="bg-[#121212] min-h-screen pt-24 pb-20 text-white">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+    <div className="relative min-h-screen pt-24 pb-20 text-white overflow-hidden">
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <Image
+          src="/images/categories-bg.png"
+          alt="Background"
+          fill
+          className="object-cover opacity-80"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#121212]/80 via-[#121212]/30 to-[#121212]/80 z-10" />
+      </div>
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
         <p className="text-[10px] font-inter font-bold text-gray-500 uppercase tracking-widest mb-4">
           Home / Shopping Cart
         </p>
-        <h1 className="text-4xl md:text-5xl font-playfair font-bold text-white mb-12">
+        <h1 className="text-4xl md:text-5xl font-playfair font-bold text-white mb-12 drop-shadow-lg">
           Your Cart
         </h1>
 
         <div className="flex flex-col lg:flex-row gap-12">
           {/* Cart Items List */}
           <div className="w-full lg:w-2/3">
-            <div className="bg-[#1A1A1A] border border-white/5 rounded-sm overflow-hidden shadow-2xl">
-              <div className="hidden md:grid grid-cols-12 gap-4 p-6 border-b border-white/5 bg-[#121212] text-[10px] font-inter font-bold text-gray-400 uppercase tracking-widest">
+            <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+              <div className="hidden md:grid grid-cols-12 gap-4 p-6 border-b border-white/20 bg-white/5 text-[10px] font-inter font-bold text-gray-300 uppercase tracking-widest">
                 <div className="col-span-6">Product</div>
                 <div className="col-span-2 text-center">Price</div>
                 <div className="col-span-2 text-center">Quantity</div>
                 <div className="col-span-2 text-right">Total</div>
               </div>
 
-              <div className="divide-y divide-white/5">
-                {cart.map((item) => {
+              <div className="divide-y divide-white/20">
+                {cart.map((item, index) => {
                   const itemPrice = getNumericPrice(item.price);
                   return (
-                    <motion.div layout key={item.id} className="p-6 flex flex-col md:grid md:grid-cols-12 gap-6 items-center group bg-[#1A1A1A] hover:bg-[#121212]/50 transition-colors">
+                    <motion.div layout key={`${item.id}-${index}`} className="p-6 flex flex-col md:grid md:grid-cols-12 gap-6 items-center group bg-transparent hover:bg-white/10 transition-colors">
                       <div className="col-span-6 flex items-center gap-6 w-full">
                         <button
                           onClick={() => removeFromCart(item.id)}
-                          className="text-gray-500 hover:text-red-400 transition-colors p-2 shrink-0"
+                          className="text-gray-300 hover:text-red-400 transition-colors p-2 shrink-0"
                         >
                           <Trash2 className="w-5 h-5" />
                         </button>
-                        <div className="w-24 h-24 bg-[#121212] border border-white/5 flex items-center justify-center shrink-0 relative rounded-sm p-4">
+                        <div className="w-24 h-24 bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shrink-0 relative rounded-lg p-4 shadow-inner">
                           <Image src={item.image} alt={item.name} fill className="object-contain p-2 filter drop-shadow-md" />
                         </div>
                         <Link href={`/products/${item.id}`} className="font-playfair font-bold text-lg text-white hover:text-[var(--color-gold)] transition-colors line-clamp-2">
@@ -189,7 +208,7 @@ export default function CartPage() {
 
                       <div className="col-span-2 text-center w-full md:w-auto flex justify-between md:block text-sm font-source-sans text-gray-300">
                         <span className="md:hidden text-gray-500">Price:</span>
-                        ₹{itemPrice.toLocaleString("en-IN")}
+                        {itemPrice > 0 ? `₹${itemPrice.toLocaleString("en-IN")}` : "Call for Price"}
                       </div>
 
                       <div className="col-span-2 text-center w-full md:w-auto flex justify-between md:justify-center items-center">
@@ -215,7 +234,7 @@ export default function CartPage() {
 
                       <div className="col-span-2 text-right w-full md:w-auto flex justify-between md:block font-playfair text-lg font-bold text-[var(--color-gold)]">
                         <span className="md:hidden text-gray-500 font-inter text-xs uppercase tracking-widest mt-1">Total:</span>
-                        ₹{(itemPrice * item.quantity).toLocaleString("en-IN")}
+                        {itemPrice > 0 ? `₹${(itemPrice * item.quantity).toLocaleString("en-IN")}` : "TBD"}
                       </div>
                     </motion.div>
                   );
@@ -235,19 +254,23 @@ export default function CartPage() {
 
           {/* Order Summary Sidebar */}
           <div className="w-full lg:w-1/3">
-            <div className="bg-[#1A1A1A] border border-white/5 rounded-sm p-8 sticky top-32 shadow-2xl">
-              <h3 className="text-xl font-playfair font-bold text-white mb-8 border-b border-white/5 pb-4">
+            <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-2xl p-8 sticky top-32 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+              <h3 className="text-xl font-playfair font-bold text-white mb-8 border-b border-white/20 pb-4 drop-shadow-md">
                 Order Summary
               </h3>
 
               <div className="space-y-6 mb-8 text-sm font-source-sans">
                 <div className="flex justify-between items-center text-gray-400">
                   <span>Subtotal</span>
-                  <span className="font-bold text-white">₹{subtotal.toLocaleString("en-IN")}</span>
+                  <span className="font-bold text-white">
+                    {subtotal > 0 ? `₹${subtotal.toLocaleString("en-IN")}` : hasCallForPriceItems ? "TBD" : "₹0"}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center text-gray-400">
                   <span>Estimated Shipping</span>
-                  {shippingEstimate === 0 ? (
+                  {hasCallForPriceItems && subtotal === 0 ? (
+                    <span className="font-bold text-white">TBD</span>
+                  ) : shippingEstimate === 0 ? (
                     <span className="font-bold text-green-400 tracking-widest uppercase text-xs">Free</span>
                   ) : (
                     <span className="font-bold text-white">₹{shippingEstimate.toLocaleString("en-IN")}</span>
@@ -259,10 +282,12 @@ export default function CartPage() {
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-inter font-bold text-gray-300 uppercase tracking-widest">Total</span>
                   <span className="text-3xl font-playfair font-bold text-[var(--color-gold)]">
-                    ₹{finalTotal.toLocaleString("en-IN")}
+                    {finalTotal > 0 ? `₹${finalTotal.toLocaleString("en-IN")}` : hasCallForPriceItems ? "TBD" : "₹0"}
                   </span>
                 </div>
-                <p className="text-[10px] font-inter text-gray-500 text-right uppercase tracking-widest">Tax included where applicable</p>
+                <p className="text-[10px] font-inter text-gray-500 text-right uppercase tracking-widest">
+                  {hasCallForPriceItems && subtotal === 0 ? "Final quote will be provided by sales" : "Tax included where applicable"}
+                </p>
               </div>
 
               <button

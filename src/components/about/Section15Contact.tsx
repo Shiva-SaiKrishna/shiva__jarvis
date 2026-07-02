@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
-import ScrollReveal from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/shared/components/ui/ScrollReveal";
 
 const contactInfo = [
   {

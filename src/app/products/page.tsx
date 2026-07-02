@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import {
   Search,
   Star,
@@ -75,17 +75,6 @@ function ProductCard({ product }: { product: Product }) {
 function ProductsContent() {
   const [searchQuery, setSearchQuery] = useState("");
   
-  // Extract unique categories and brands for the sidebar dynamically
-  const categories = useMemo(() => {
-    const cats = new Set(allProducts.map(p => p.category).filter(Boolean));
-    return Array.from(cats) as string[];
-  }, []);
-
-  const brands = useMemo(() => {
-    const brs = new Set(allProducts.map(p => p.brand).filter(Boolean));
-    return Array.from(brs) as string[];
-  }, []);
-
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category');
 
@@ -94,6 +83,20 @@ function ProductsContent() {
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
+  // Extract unique categories and brands for the sidebar dynamically
+  const categories = useMemo(() => {
+    const cats = new Set(allProducts.map(p => p.category).filter(Boolean));
+    return Array.from(cats) as string[];
+  }, []);
+
+  const brands = useMemo(() => {
+    const relevantProducts = selectedCategories.length > 0 
+      ? allProducts.filter(p => p.category && selectedCategories.includes(p.category))
+      : allProducts;
+    const brs = new Set(relevantProducts.map(p => p.brand).filter(Boolean));
+    return Array.from(brs) as string[];
+  }, [selectedCategories]);
+
   useEffect(() => {
     if (categoryParam) {
       // eslint-disable-next-line
@@ -101,7 +104,13 @@ function ProductsContent() {
     }
   }, [categoryParam]);
 
+  const router = useRouter();
+
   const handleCategoryToggle = (category: string) => {
+    if (category === "Gaming Setups") {
+      router.push("/gaming");
+      return;
+    }
     setSelectedCategories(prev => 
       prev.includes(category) ? [] : [category]
     );

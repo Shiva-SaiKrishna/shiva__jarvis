@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const knowledgeBase = {
   products: [
@@ -48,6 +48,7 @@ const knowledgeBase = {
 };
 
 export default function Chatbot() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState([
@@ -62,12 +63,17 @@ export default function Chatbot() {
       text: "Ask me about Cash Counters, Laptops, Printers, or our Store Location!",
     },
   ]);
-  const chatEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: "smooth"
+      });
+    }
+  }, [messages, isOpen]);
 
   if (pathname?.startsWith("/admin")) {
     return null;
@@ -142,9 +148,11 @@ export default function Chatbot() {
     if (
       lowInput.includes("gaming") ||
       lowInput.includes("rog") ||
-      lowInput.includes("alienware")
+      lowInput.includes("alienware") ||
+      lowInput.includes("setup") ||
+      lowInput.includes("build")
     ) {
-      return "Level up with our gaming gear! We have ASUS ROG, Dell G15, and MSI gaming laptops with high-refresh rate displays and RTX graphics.";
+      return "Level up with our Custom Gaming Ecosystems! We have pre-built setups like 'The Cyberdeck V1' and 'Nebula Streamer'. Click the 'Gaming' link in the top navigation to view our beautiful 3D battle stations!";
     }
 
     return "That's a good question! I'm still learning, but I can definitely help you if we move to WhatsApp. Would you like to connect with a human expert?";
@@ -238,7 +246,10 @@ export default function Chatbot() {
             </div>
 
             {/* Chat Area */}
-            <div className="flex-grow p-4 space-y-4 overflow-y-auto bg-[#f9f9f9]">
+            <div 
+              ref={chatContainerRef} 
+              className="flex-grow p-4 space-y-4 overflow-y-auto bg-[#f9f9f9]"
+            >
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -276,7 +287,6 @@ export default function Chatbot() {
                   ))}
                 </div>
               </div>
-              <div ref={chatEndRef} />
             </div>
 
             {/* Input Area */}

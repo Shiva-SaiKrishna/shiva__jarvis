@@ -1,0 +1,15 @@
+import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+
+export async function GET() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const supabase = createClient(supabaseUrl, supabaseKey);
+
+  const { data, error } = await supabase
+    .from("gaming_setup_components")
+    .select("component_type, products(name, description, price, category)")
+    .eq("setup_id", '22222222-2222-2222-2222-100000000001');
+
+  return NextResponse.json({ data, error });
+}

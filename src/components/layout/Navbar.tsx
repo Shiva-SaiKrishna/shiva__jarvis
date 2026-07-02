@@ -17,12 +17,11 @@ import { useCart } from "@/context/CartContext";
 import { createClient } from "@/lib/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { allProducts } from "@/lib/products";
-import { useLenis } from "lenis/react";
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ name?: string; email?: string; isAdmin?: boolean; [key: string]: unknown } | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -31,7 +30,6 @@ export default function Navbar() {
   const pathname = usePathname();
   const { cartCount } = useCart();
   const supabase = createClient();
-  const lenis = useLenis();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -121,11 +119,18 @@ export default function Navbar() {
     { 
       label: "Products", 
       href: "/products",
-      subLinks: categories.map(c => ({ 
-        label: c, 
-        count: categoryCounts[c],
-        href: `/products?category=${encodeURIComponent(c)}` 
-      }))
+      subLinks: [
+        ...categories.map(c => ({ 
+          label: c, 
+          count: categoryCounts[c],
+          href: c === "Gaming Setups" ? "/gaming" : `/products?category=${encodeURIComponent(c)}` 
+        })),
+        {
+          label: "3D Gaming Ecosystems",
+          href: "/gaming",
+          count: undefined
+        }
+      ]
     },
     { label: "Services", href: "/services" },
     { label: "About", href: "/about" },
@@ -159,11 +164,7 @@ export default function Navbar() {
               onClick={(e) => {
                 if (pathname === "/") {
                   e.preventDefault();
-                  if (lenis) {
-                    lenis.scrollTo(0);
-                  } else {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
+                  window.scrollTo({ top: 0, behavior: "smooth" });
                 }
               }}
             >
@@ -240,7 +241,6 @@ export default function Navbar() {
                 >
                   <Search className="w-5 h-5" />
                 </button>
-
                 {/* Cart */}
                 <Link href="/cart" className="relative text-gray-300 hover:text-[var(--color-gold)] transition-colors p-2">
                   <ShoppingCart className="w-5 h-5" />

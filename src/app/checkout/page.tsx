@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { createClient } from "@/lib/supabase/client";
 import { Lock, ShieldCheck, CreditCard, User, Mail, MapPin } from "lucide-react";
@@ -15,6 +16,7 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
+  const [isLocating, setIsLocating] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -70,6 +72,100 @@ export default function CheckoutPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+          if (googleApiKey) {
+            // Use Google Maps Geocoding API for hyper-accurate landmark data
+            const response = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${googleApiKey}`);
+            const data = await response.json();
+            
+            if (data.status === "OK" && data.results.length > 0) {
+              const result = data.results[0];
+              const fullAddress = result.formatted_address.replace(", India", "");
+              
+              let city = "";
+              let pincode = "";
+              
+              for (const component of result.address_components) {
+                if (component.types.includes("locality")) {
+                  city = component.long_name;
+                }
+                if (component.types.includes("postal_code")) {
+                  pincode = component.long_name;
+                }
+              }
+              
+              setFormData(prev => ({
+                ...prev,
+                address: fullAddress,
+                city: city || prev.city,
+                pincode: pincode || prev.pincode
+              }));
+              
+              setIsLocating(false);
+              return;
+            }
+          }
+
+          // Fallback to OpenStreetMap if no Google key or Google fails
+          const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+          if (!response.ok) throw new Error("Failed to fetch address");
+          
+          const data = await response.json();
+          const addressObj = data.address;
+          if (addressObj) {
+            const city = addressObj.city || addressObj.town || addressObj.county || addressObj.state_district || "";
+            const state = addressObj.state || "";
+            const country = addressObj.country || "";
+            const pincode = addressObj.postcode || "";
+            
+            // Use display_name as the source of truth for maximum precision (includes POIs, offices, etc)
+            let street = data.display_name || "Unknown Street";
+            
+            if (data.display_name) {
+              let parts = data.display_name.split(",").map((p: string) => p.trim());
+              // Keep EVERYTHING except the country (India) to give the highly detailed verbose string they want
+              parts = parts.filter((p: string) => !p.includes("India"));
+              
+              // If we have local landmarks (first 1-2 items) that aren't roads/suburbs, we could theoretically prepend "near",
+              // but returning the full string is the safest bet for maximum detail.
+              street = parts.join(", ");
+            }
+            
+            setFormData(prev => ({
+              ...prev,
+              address: street,
+              city: city,
+              pincode: pincode
+            }));
+          }
+        } catch (err) {
+          console.error("Error getting location:", err);
+          alert("Could not retrieve exact address from your location.");
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (error) => {
+        console.error("Geolocation error:", error.code, error.message);
+        alert(`Failed to get your location: ${error.message}. Please ensure location permissions are granted.`);
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true }
+    );
+  };
+
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -88,7 +184,9 @@ export default function CheckoutPage() {
       router.push("/checkout/payment");
     } catch (err: any /* eslint-disable-line @typescript-eslint/no-explicit-any */) {
       console.error("Validation Error:", err);
-      setError(err?.message || "Please fill all required fields.");
+      const msg = err?.message || "Please fill all required fields.";
+      setError(msg);
+      alert(msg);
     } finally {
       setProcessing(false);
     }
@@ -99,8 +197,17 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="bg-[#121212] min-h-screen pt-24 pb-20 text-white font-source-sans">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+    <div className="relative min-h-screen pt-24 pb-20 text-white font-source-sans overflow-hidden">
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <Image
+          src="/images/categories-bg.png"
+          alt="Background"
+          fill
+          className="object-cover opacity-80"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#121212]/80 via-[#121212]/30 to-[#121212]/80 z-10" />
+      </div>
+      <div className="relative z-20 max-w-6xl mx-auto px-6 lg:px-8">
         <h1 className="text-3xl md:text-4xl font-playfair font-bold mb-8">Checkout</h1>
         
         <div className="flex flex-col lg:flex-row gap-12">
@@ -123,9 +230,19 @@ export default function CheckoutPage() {
             </div>
 
             <div className="bg-[#1A1A1A] border border-white/10 rounded-sm p-8">
-              <h2 className="text-xl font-playfair font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-[var(--color-gold)]" /> Shipping Address
-              </h2>
+              <div className="mb-6 border-b border-white/5 pb-4 flex items-center justify-between">
+                <h2 className="text-xl font-playfair font-bold text-white flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-[var(--color-gold)]" /> Shipping Address
+                </h2>
+                <button 
+                  type="button" 
+                  onClick={handleGetLocation} 
+                  disabled={isLocating}
+                  className="text-xs font-bold font-inter flex items-center gap-1 text-[var(--color-gold)] hover:text-white transition-colors disabled:opacity-50"
+                >
+                  {isLocating ? "Locating..." : "Use Current Location"}
+                </button>
+              </div>
               <div className="space-y-6">
                 <div className="space-y-2">
                   <label className="text-xs font-bold text-gray-400 uppercase tracking-widest">Street Address</label>

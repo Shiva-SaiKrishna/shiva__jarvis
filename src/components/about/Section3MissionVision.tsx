@@ -2,7 +2,7 @@
 
 import { Target, Eye } from "lucide-react";
 import Image from "next/image";
-import ScrollReveal from "@/components/ui/ScrollReveal";
+import ScrollReveal from "@/shared/components/ui/ScrollReveal";
 
 export default function Section3MissionVision() {
   return (
