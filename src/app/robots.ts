@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin/', '/api/', '/checkout/'],
+      disallow: ['/admin/', '/api/', '/checkout/', '/cart/', '/login/', '/profile/', '/status/', '/quick-approve/', '/design-system/'],
     },
     sitemap: 'https://srinivasa-computers.com/sitemap.xml',
   };

@@ -9,7 +9,7 @@ const services = [
   {
     icon: Monitor,
     title: "Computer Sales",
-    description: "Premium enterprise desktops and custom-built workstations tailored to high-performance computing requirements.",
+    description: "Premium enterprise pcs and custom-built workstations tailored to high-performance computing requirements.",
   },
   {
     icon: Laptop,

@@ -18,18 +18,26 @@ import Section15Contact from "@/components/about/Section15Contact";
 import Section16CTA from "@/components/about/Section16CTA";
 
 export const metadata = {
-  title: "About Us | Srinivasa Computers",
-  description: "Technology Built on Trust, Innovation, and Excellence. Discover the story, mission, and enterprise capabilities of Srinivasa Computers.",
+  title: "About Srinivasa Computers | Best Computer Store in Nizamabad Since Day 1",
+  description: "Srinivasa Computers is the No. 1 authorized dealer for HP, Lenovo, ASUS, Acer & Dell in Nizamabad, Telangana. We sell the best laptops, pcs, cash counting machines, CCTV cameras, custom gaming PCs & provide IT repair services. Trusted by 500+ businesses.",
+  keywords: [
+    "Srinivasa Computers", "about Srinivasa Computers",
+    "best computer store Nizamabad", "trusted computer shop Nizamabad",
+    "HP authorized dealer Nizamabad", "Lenovo authorized dealer Nizamabad",
+    "best laptop dealer Nizamabad", "best cash counting machine dealer",
+    "CCTV installation company Nizamabad", "IT company Nizamabad",
+    "computer shop Pragati Nagar", "Srinivasa Computers reviews",
+  ],
   openGraph: {
-    title: "About Us | Srinivasa Computers",
-    description: "Technology Built on Trust, Innovation, and Excellence. Discover the story, mission, and enterprise capabilities of Srinivasa Computers.",
+    title: "About Srinivasa Computers | Best Computer Store in Nizamabad",
+    description: "No. 1 authorized dealer for HP, Lenovo, ASUS, Acer & Dell in Nizamabad. Best laptops, cash counting machines, gaming PCs & IT services.",
     url: "https://srinivasa-computers.com/about",
-    images: [{ url: "/images/store-front.jpg", width: 1200, height: 630, alt: "Srinivasa Computers Storefront" }],
+    images: [{ url: "/images/store-front.jpg", width: 1200, height: 630, alt: "Srinivasa Computers Store Nizamabad" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Us | Srinivasa Computers",
-    description: "Technology Built on Trust, Innovation, and Excellence. Discover the story, mission, and enterprise capabilities of Srinivasa Computers.",
+    title: "About Srinivasa Computers | Best Computer Store in Nizamabad",
+    description: "No. 1 authorized dealer for HP, Lenovo, ASUS, Dell in Nizamabad. Trusted by 500+ businesses for laptops, gaming PCs & IT services.",
     images: ["/images/store-front.jpg"],
   }
 };

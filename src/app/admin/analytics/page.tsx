@@ -91,8 +91,8 @@ export default function AnalyticsDashboard() {
 
     const end = new Date();
     const filtered = orders.filter(o => {
-        const d = new Date(o.created_at);
-        return d >= start && d <= end && o.status !== 'Pending' && o.status !== 'Cancelled';
+      const d = new Date(o.created_at);
+      return d >= start && d <= end && o.status !== 'Pending' && o.status !== 'Cancelled';
     });
     return { filteredOrders: filtered, start, end, validOrderIds: new Set(filtered.map(o => o.id)) };
   }, [orders, dateFilter]);
@@ -228,26 +228,26 @@ export default function AnalyticsDashboard() {
   }
 
   return (
-    <div className="space-y-4 bg-[#F9FAFB] dark:bg-[#0B0B0C] min-h-screen pb-8 transition-colors duration-200">
+    <div className="space-y-4 bg-[#F9FAFB] dark:bg-gray-50 dark:bg-[#0B0B0C] min-h-screen pb-8 transition-colors duration-200">
 
-      <div className="bg-white dark:bg-[#111214] border-b border-gray-200 dark:border-[#1F2023] p-3 rounded-b-xl shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+      <div className="bg-white dark:bg-white dark:bg-[#111214] border-b border-gray-200 dark:border-gray-200 dark:border-[#1F2023] p-3 rounded-b-xl shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-900 dark:text-white flex items-center gap-2">
             <LayoutDashboard className="w-5 h-5 text-blue-500" />
             Enterprise Analytics
           </h1>
-          <p className="text-xs text-gray-500 dark:text-[#A1A1AA]">Real-time accurate data from Supabase</p>
+          <p className="text-xs text-gray-500 dark:text-gray-500 dark:text-[#A1A1AA]">Real-time accurate data from Supabase</p>
         </div>
 
         <div className="flex items-center gap-3 overflow-x-auto pb-1 md:pb-0 w-full md:w-auto">
-          <div className="bg-gray-100 dark:bg-[#1F2023] p-1 rounded-lg flex shadow-inner">
+          <div className="bg-gray-100 dark:bg-gray-100 dark:bg-[#1F2023] p-1 rounded-lg flex shadow-inner">
             {["Today", "Last 7 Days", "Last 30 Days", "Last Year"].map((f) => (
               <button
                 key={f}
                 onClick={() => setDateFilter(f)}
                 className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${dateFilter === f
-                    ? "bg-white dark:bg-[#2A2B30] text-blue-600 dark:text-blue-400 shadow-sm"
-                    : "text-gray-500 hover:text-gray-900 dark:text-[#A1A1AA] dark:hover:text-white"
+                  ? "bg-white dark:bg-[#2A2B30] text-blue-600 dark:text-blue-400 shadow-sm"
+                  : "text-gray-500 hover:text-gray-900 dark:text-gray-500 dark:text-[#A1A1AA] dark:hover:text-gray-900 dark:text-white"
                   }`}
               >
                 {f}
@@ -256,10 +256,10 @@ export default function AnalyticsDashboard() {
           </div>
 
           <div className="flex gap-2">
-            <button onClick={exportPDF} title="Export PDF" className="p-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-[#1F2023] dark:hover:bg-[#2A2B30] rounded-lg text-red-500 transition-colors">
+            <button onClick={exportPDF} title="Export PDF" className="p-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-100 dark:bg-[#1F2023] dark:hover:bg-[#2A2B30] rounded-lg text-red-500 transition-colors">
               <FileText className="w-4 h-4" />
             </button>
-            <button onClick={exportExcel} title="Export Excel" className="p-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-[#1F2023] dark:hover:bg-[#2A2B30] rounded-lg text-emerald-500 transition-colors">
+            <button onClick={exportExcel} title="Export Excel" className="p-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-100 dark:bg-[#1F2023] dark:hover:bg-[#2A2B30] rounded-lg text-emerald-500 transition-colors">
               <Download className="w-4 h-4" />
             </button>
           </div>
@@ -275,24 +275,24 @@ export default function AnalyticsDashboard() {
             { title: "Active Products", val: metrics.activeProducts, icon: Package, color: "text-amber-500", bg: "bg-amber-500/10" }
           ].map((kpi, i) => (
             <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-              className="bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] p-4 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+              className="bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] p-4 rounded-xl shadow-sm hover:shadow-md transition-shadow">
               <div className="flex justify-between items-start mb-2">
-                <p className="text-xs font-semibold text-gray-500 dark:text-[#A1A1AA]">{kpi.title}</p>
+                <p className="text-xs font-semibold text-gray-500 dark:text-gray-500 dark:text-[#A1A1AA]">{kpi.title}</p>
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${kpi.bg}`}>
                   <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
                 </div>
               </div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">{kpi.val}</h3>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-900 dark:text-white tracking-tight">{kpi.val}</h3>
             </motion.div>
           ))}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="lg:col-span-2 bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] rounded-xl p-4 shadow-sm">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="lg:col-span-2 bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] rounded-xl p-4 shadow-sm">
             <div className="mb-4 flex justify-between items-center">
               <div>
-                <h2 className="text-md font-bold text-gray-900 dark:text-white">Revenue Overview</h2>
-                <p className="text-xs text-gray-500 dark:text-[#A1A1AA]">Sales performance over time</p>
+                <h2 className="text-md font-bold text-gray-900 dark:text-gray-900 dark:text-white">Revenue Overview</h2>
+                <p className="text-xs text-gray-500 dark:text-gray-500 dark:text-[#A1A1AA]">Sales performance over time</p>
               </div>
             </div>
             <div className="h-[220px] w-full">
@@ -314,17 +314,17 @@ export default function AnalyticsDashboard() {
             </div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] rounded-xl p-4 shadow-sm flex flex-col justify-between">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] rounded-xl p-4 shadow-sm flex flex-col justify-between">
             <div>
-              <h2 className="text-md font-bold text-gray-900 dark:text-white">Financial Summary</h2>
-              <p className="text-xs text-gray-500 dark:text-[#A1A1AA] mb-4">Accurate net profit breakdown</p>
+              <h2 className="text-md font-bold text-gray-900 dark:text-gray-900 dark:text-white">Financial Summary</h2>
+              <p className="text-xs text-gray-500 dark:text-gray-500 dark:text-[#A1A1AA] mb-4">Accurate net profit breakdown</p>
 
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between items-center border-b border-gray-100 dark:border-[#1F2023] pb-2">
-                  <span className="text-gray-500 dark:text-[#A1A1AA]">Gross Revenue</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">{"\u20B9"}{financials.gross.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                <div className="flex justify-between items-center border-b border-gray-100 dark:border-gray-200 dark:border-[#1F2023] pb-2">
+                  <span className="text-gray-500 dark:text-gray-500 dark:text-[#A1A1AA]">Gross Revenue</span>
+                  <span className="font-semibold text-gray-900 dark:text-gray-900 dark:text-white">{"\u20B9"}{financials.gross.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                 </div>
-                <div className="flex justify-between items-center border-b border-gray-100 dark:border-[#1F2023] pb-2 text-red-400">
+                <div className="flex justify-between items-center border-b border-gray-100 dark:border-gray-200 dark:border-[#1F2023] pb-2 text-red-400">
                   <span>Actual Product Costs</span>
                   <span>-{"\u20B9"}{financials.cost.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                 </div>
@@ -337,16 +337,16 @@ export default function AnalyticsDashboard() {
               </div>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-gray-100 dark:border-[#1F2023]">
-              <p className="text-xs text-gray-500 dark:text-[#A1A1AA]">Net Profit</p>
+            <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-200 dark:border-[#1F2023]">
+              <p className="text-xs text-gray-500 dark:text-gray-500 dark:text-[#A1A1AA]">Net Profit</p>
               <h3 className="text-3xl font-black text-emerald-500 tracking-tight">₹{financials.net.toLocaleString(undefined, { maximumFractionDigits: 0 })}</h3>
             </div>
           </motion.div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] rounded-xl p-4 shadow-sm">
-            <h2 className="text-md font-bold text-gray-900 dark:text-white mb-3">Order Status</h2>
+          <div className="bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] rounded-xl p-4 shadow-sm">
+            <h2 className="text-md font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-3">Order Status</h2>
             <div className="h-[180px]">
               <ResponsiveContainer>
                 <PieChart>
@@ -360,8 +360,8 @@ export default function AnalyticsDashboard() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] rounded-xl p-4 shadow-sm">
-            <h2 className="text-md font-bold text-gray-900 dark:text-white mb-3">Revenue by Category</h2>
+          <div className="bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] rounded-xl p-4 shadow-sm">
+            <h2 className="text-md font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-3">Revenue by Category</h2>
             <div className="h-[180px]">
               <ResponsiveContainer>
                 <BarChart data={categoryData} layout="vertical" margin={{ left: 10 }}>
@@ -375,8 +375,8 @@ export default function AnalyticsDashboard() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] rounded-xl p-4 shadow-sm">
-            <h2 className="text-md font-bold text-gray-900 dark:text-white mb-3">Brand Performance</h2>
+          <div className="bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] rounded-xl p-4 shadow-sm">
+            <h2 className="text-md font-bold text-gray-900 dark:text-gray-900 dark:text-white mb-3">Brand Performance</h2>
             <div className="h-[180px]">
               <ResponsiveContainer>
                 <BarChart data={brandData.slice(0, 6)} margin={{ bottom: 0 }}>
@@ -392,9 +392,9 @@ export default function AnalyticsDashboard() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] rounded-xl p-4 shadow-sm flex flex-col">
+          <div className="bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] rounded-xl p-4 shadow-sm flex flex-col">
             <div className="flex justify-between items-center mb-3">
-              <h2 className="text-md font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-md font-bold text-gray-900 dark:text-gray-900 dark:text-white flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-500" />
                 Low Stock Alerts
               </h2>
@@ -406,11 +406,11 @@ export default function AnalyticsDashboard() {
               {lowStockProducts.length > 0 ? lowStockProducts.map(p => (
                 <div key={p.id} className="flex justify-between items-center p-2 bg-red-50 dark:bg-red-500/5 rounded-lg border border-red-100 dark:border-red-500/10">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-white dark:bg-[#1F2023] rounded-md border border-gray-100 dark:border-[#2A2B30] flex items-center justify-center p-1">
+                    <div className="w-8 h-8 bg-white dark:bg-gray-100 dark:bg-[#1F2023] rounded-md border border-gray-100 dark:border-[#2A2B30] flex items-center justify-center p-1">
                       {p.image_url ? <img src={p.image_url} alt={p.name} className="object-contain" /> : <Package className="w-4 h-4 text-gray-400" />}
                     </div>
                     <div>
-                      <p className="font-semibold text-xs text-gray-900 dark:text-white line-clamp-1">{p.name}</p>
+                      <p className="font-semibold text-xs text-gray-900 dark:text-gray-900 dark:text-white line-clamp-1">{p.name}</p>
                       <p className="text-[10px] text-gray-500">{p.category}</p>
                     </div>
                   </div>
@@ -427,34 +427,34 @@ export default function AnalyticsDashboard() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] rounded-xl shadow-sm overflow-hidden flex flex-col">
-            <div className="p-4 border-b border-gray-100 dark:border-[#1F2023]">
-              <h2 className="text-md font-bold text-gray-900 dark:text-white">Top Selling Products</h2>
+          <div className="bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] rounded-xl shadow-sm overflow-hidden flex flex-col">
+            <div className="p-4 border-b border-gray-100 dark:border-gray-200 dark:border-[#1F2023]">
+              <h2 className="text-md font-bold text-gray-900 dark:text-gray-900 dark:text-white">Top Selling Products</h2>
             </div>
             <div className="overflow-x-auto flex-1 max-h-[200px] overflow-y-auto">
               <table className="w-full text-left">
-                <thead className="bg-gray-50 dark:bg-[#0B0B0C]/50 text-[10px] text-gray-500 dark:text-[#A1A1AA] uppercase">
+                <thead className="bg-gray-50 dark:bg-gray-50 dark:bg-[#0B0B0C]/50 text-[10px] text-gray-500 dark:text-gray-500 dark:text-[#A1A1AA] uppercase">
                   <tr>
                     <th className="px-4 py-2 font-medium">Product</th>
                     <th className="px-4 py-2 font-medium text-center">Units</th>
                     <th className="px-4 py-2 font-medium text-right">Revenue</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 dark:divide-[#1F2023]">
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-200 dark:divide-[#1F2023]">
                   {topProducts.map((p, i) => (
-                    <tr key={i} className="hover:bg-gray-50 dark:hover:bg-[#1F2023]/30 transition-colors">
+                    <tr key={i} className="hover:bg-gray-50 dark:hover:bg-gray-100 dark:bg-[#1F2023]/30 transition-colors">
                       <td className="px-4 py-2">
                         <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded bg-gray-100 dark:bg-[#1F2023] flex items-center justify-center p-0.5 font-bold text-xs text-gray-400">
+                          <div className="w-6 h-6 rounded bg-gray-100 dark:bg-gray-100 dark:bg-[#1F2023] flex items-center justify-center p-0.5 font-bold text-xs text-gray-400">
                             {i + 1}
                           </div>
                           <div>
-                            <p className="font-semibold text-xs text-gray-900 dark:text-white truncate max-w-[120px]">{p.name}</p>
+                            <p className="font-semibold text-xs text-gray-900 dark:text-gray-900 dark:text-white truncate max-w-[120px]">{p.name}</p>
                             <p className="text-[10px] text-gray-500">{p.category}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-2 text-center font-bold text-xs text-gray-900 dark:text-white">{p.qty}</td>
+                      <td className="px-4 py-2 text-center font-bold text-xs text-gray-900 dark:text-gray-900 dark:text-white">{p.qty}</td>
                       <td className="px-4 py-2 text-right font-bold text-xs text-emerald-500">₹{p.rev.toLocaleString()}</td>
                     </tr>
                   ))}
@@ -464,9 +464,9 @@ export default function AnalyticsDashboard() {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#111214] border border-gray-100 dark:border-[#1F2023] rounded-xl shadow-sm overflow-hidden flex flex-col">
-          <div className="p-4 border-b border-gray-100 dark:border-[#1F2023] flex justify-between items-center">
-            <h2 className="text-md font-bold text-gray-900 dark:text-white">Live Order Feed</h2>
+        <div className="bg-white dark:bg-white dark:bg-[#111214] border border-gray-100 dark:border-gray-200 dark:border-[#1F2023] rounded-xl shadow-sm overflow-hidden flex flex-col">
+          <div className="p-4 border-b border-gray-100 dark:border-gray-200 dark:border-[#1F2023] flex justify-between items-center">
+            <h2 className="text-md font-bold text-gray-900 dark:text-gray-900 dark:text-white">Live Order Feed</h2>
             <span className="flex h-2.5 w-2.5 relative">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
@@ -476,18 +476,18 @@ export default function AnalyticsDashboard() {
             <AnimatePresence>
               {orders.slice(0, 15).map((o, i) => (
                 <motion.div key={o.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
-                  className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-[#1F2023] last:border-0 last:pb-0">
+                  className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-gray-200 dark:border-[#1F2023] last:border-0 last:pb-0">
                   <div className="flex items-center gap-3">
                     <div className={`p-1.5 rounded-full ${STATUS_COLORS[o.status || 'Pending'] ? `bg-[${STATUS_COLORS[o.status || 'Pending']}]/10` : 'bg-gray-100'}`}>
-                      <ShoppingCart className="w-3.5 h-3.5 text-gray-500 dark:text-white" />
+                      <ShoppingCart className="w-3.5 h-3.5 text-gray-500 dark:text-gray-900 dark:text-white" />
                     </div>
                     <div>
-                      <p className="font-bold text-xs text-gray-900 dark:text-white">#{o.id.substring(0, 8).toUpperCase()}</p>
+                      <p className="font-bold text-xs text-gray-900 dark:text-gray-900 dark:text-white">#{o.id.substring(0, 8).toUpperCase()}</p>
                       <p className="text-[10px] text-gray-500">{new Date(o.created_at).toLocaleString()}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-xs text-gray-900 dark:text-white">₹{Number(o.total_amount || 0).toLocaleString()}</p>
+                    <p className="font-bold text-xs text-gray-900 dark:text-gray-900 dark:text-white">₹{Number(o.total_amount || 0).toLocaleString()}</p>
                     <span className="text-[9px] font-bold uppercase" style={{ color: STATUS_COLORS[o.status || 'Pending'] || '#6B7280' }}>
                       {o.status || 'Pending'}
                     </span>

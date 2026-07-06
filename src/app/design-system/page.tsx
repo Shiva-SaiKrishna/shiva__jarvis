@@ -185,7 +185,7 @@ export default function DesignSystemPage() {
               <div style={{ fontWeight: 'var(--font-bold)', fontSize: 'var(--text-xl)' }}>Srinivasa Computers</div>
               <nav className="nav-links">
                 <a href="#" className="nav-link">Laptops</a>
-                <a href="#" className="nav-link">Desktops</a>
+                <a href="#" className="nav-link">PCs</a>
                 <a href="#" className="nav-link">Printers</a>
                 <a href="#" className="nav-link">Networking</a>
               </nav>

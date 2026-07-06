@@ -130,8 +130,8 @@ export default function ProductsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Products Catalog</h1>
-          <p className="text-sm text-[#A1A1AA] mt-1">Manage {products.length} products, pricing, and inventory</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Products Catalog</h1>
+          <p className="text-sm text-gray-500 dark:text-[#A1A1AA] mt-1">Manage {products.length} products, pricing, and inventory</p>
         </div>
         <button 
           onClick={() => handleOpenModal()}
@@ -142,22 +142,22 @@ export default function ProductsPage() {
       </div>
 
       {/* Toolbar */}
-      <div className="bg-[#111214] border border-[#1F2023] rounded-xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
+      <div className="bg-white dark:bg-[#111214] border border-gray-200 dark:border-[#1F2023] rounded-xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A1A1AA]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-[#A1A1AA]" />
           <input 
             type="text" 
             placeholder="Search by name or brand..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-[#0B0B0C] border border-[#1F2023] text-sm text-white placeholder:text-[#A1A1AA] rounded-md pl-10 pr-4 py-2 focus:outline-none focus:border-[#C8A96B] transition-colors"
+            className="w-full bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-sm text-gray-900 dark:text-white placeholder:text-gray-500 dark:text-[#A1A1AA] rounded-md pl-10 pr-4 py-2 focus:outline-none focus:border-[#C8A96B] transition-colors"
           />
         </div>
         <div className="flex gap-2 w-full md:w-auto">
           <select 
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="bg-[#0B0B0C] border border-[#1F2023] text-sm text-white rounded-md px-3 py-2 outline-none w-full md:w-auto"
+            className="bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-sm text-gray-900 dark:text-white rounded-md px-3 py-2 outline-none w-full md:w-auto"
           >
             {categories.map((cat, i) => (
               <option key={i} value={cat as string}>{cat as string}</option>
@@ -167,52 +167,52 @@ export default function ProductsPage() {
       </div>
 
       {/* Data Table */}
-      <div className="bg-[#111214] border border-[#1F2023] rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-[#111214] border border-gray-200 dark:border-[#1F2023] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse whitespace-nowrap">
             <thead>
-              <tr className="border-b border-[#1F2023] bg-[#0B0B0C]/50">
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Product</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Brand</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Price</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA]">Stock</th>
-                <th className="px-6 py-4 text-xs font-medium text-[#A1A1AA] text-right">Actions</th>
+              <tr className="border-b border-gray-200 dark:border-[#1F2023] bg-gray-50 dark:bg-[#0B0B0C]/50">
+                <th className="px-6 py-4 text-xs font-medium text-gray-500 dark:text-[#A1A1AA]">Product</th>
+                <th className="px-6 py-4 text-xs font-medium text-gray-500 dark:text-[#A1A1AA]">Brand</th>
+                <th className="px-6 py-4 text-xs font-medium text-gray-500 dark:text-[#A1A1AA]">Price</th>
+                <th className="px-6 py-4 text-xs font-medium text-gray-500 dark:text-[#A1A1AA]">Stock</th>
+                <th className="px-6 py-4 text-xs font-medium text-gray-500 dark:text-[#A1A1AA] text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#1F2023]">
+            <tbody className="divide-y divide-gray-200 dark:divide-[#1F2023]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-[#A1A1AA]">Loading products...</td>
+                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500 dark:text-[#A1A1AA]">Loading products...</td>
                 </tr>
               ) : filteredProducts.map((product) => (
-                <tr key={product.id} className="hover:bg-[#1F2023]/50 transition-colors group">
+                <tr key={product.id} className="transition-colors group">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-md bg-[#0B0B0C] border border-[#1F2023] flex items-center justify-center p-1 shrink-0">
+                      <div className="w-10 h-10 rounded-md bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] flex items-center justify-center p-1 shrink-0">
                         {product.image_url ? (
                           <img src={product.image_url} alt={product.name} className="object-contain w-full h-full" />
                         ) : (
-                          <Package className="w-5 h-5 text-[#A1A1AA]" />
+                          <Package className="w-5 h-5 text-gray-500 dark:text-[#A1A1AA]" />
                         )}
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-white truncate max-w-[200px]">{product.name}</p>
-                        <p className="text-xs text-[#A1A1AA]">{product.category}</p>
+                        <p className="text-sm font-bold text-gray-900 dark:text-white truncate max-w-[200px]">{product.name}</p>
+                        <p className="text-xs text-gray-500 dark:text-[#A1A1AA]">{product.category}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-[#A1A1AA]">{product.brand}</td>
-                  <td className="px-6 py-4 text-sm font-medium text-white">
+                  <td className="px-6 py-4 text-sm text-gray-500 dark:text-[#A1A1AA]">{product.brand}</td>
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">
                     {"\u20B9"}{Number(product.price).toLocaleString("en-IN")}
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`text-sm font-medium ${product.stock <= 5 ? 'text-orange-500' : 'text-white'}`}>
+                    <span className={`text-sm font-medium ${product.stock <= 5 ? 'text-orange-500' : 'text-gray-900 dark:text-white'}`}>
                       {product.stock} Units
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => handleOpenModal(product)} className="w-8 h-8 rounded-md flex items-center justify-center bg-[#1F2023] text-[#A1A1AA] hover:text-white transition-colors">
+                      <button onClick={() => handleOpenModal(product)} className="w-8 h-8 rounded-md flex items-center justify-center bg-gray-100 dark:bg-[#1F2023] text-gray-500 dark:text-[#A1A1AA] hover:text-gray-900 dark:text-white transition-colors">
                         <Edit className="w-4 h-4" />
                       </button>
                       <button onClick={() => handleDelete(product.id)} className="w-8 h-8 rounded-md flex items-center justify-center bg-red-500/10 text-red-500 hover:bg-red-500/20 transition-colors">
@@ -224,7 +224,7 @@ export default function ProductsPage() {
               ))}
               {!isLoading && filteredProducts.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-6 py-12 text-center text-[#A1A1AA]">
+                  <td colSpan={5} className="px-6 py-12 text-center text-gray-500 dark:text-[#A1A1AA]">
                     <Package className="w-12 h-12 mx-auto mb-3 opacity-20" />
                     <p>No products found matching "{searchTerm}"</p>
                   </td>
@@ -244,17 +244,17 @@ export default function ProductsPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsModalOpen(false)}
-              className="absolute inset-0 bg-[#0B0B0C]/80 backdrop-blur-sm"
+              className="absolute inset-0 bg-gray-50 dark:bg-[#0B0B0C]/80 backdrop-blur-sm"
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-3xl bg-[#111214] border border-[#1F2023] shadow-2xl rounded-xl overflow-hidden flex flex-col max-h-[90vh]"
+              className="relative w-full max-w-3xl bg-white dark:bg-[#111214] border border-gray-200 dark:border-[#1F2023] shadow-2xl rounded-xl overflow-hidden flex flex-col max-h-[90vh]"
             >
-              <div className="p-6 border-b border-[#1F2023] flex justify-between items-center bg-[#0B0B0C] shrink-0">
-                <h2 className="text-lg font-bold text-white">{editingProduct ? 'Edit Product' : 'Add New Product'}</h2>
-                <button onClick={() => setIsModalOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-[#1F2023] text-[#A1A1AA] hover:text-white transition-colors">
+              <div className="p-6 border-b border-gray-200 dark:border-[#1F2023] flex justify-between items-center bg-gray-50 dark:bg-[#0B0B0C] shrink-0">
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">{editingProduct ? 'Edit Product' : 'Add New Product'}</h2>
+                <button onClick={() => setIsModalOpen(false)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-[#1F2023] text-gray-500 dark:text-[#A1A1AA] hover:text-gray-900 dark:text-white transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -263,42 +263,42 @@ export default function ProductsPage() {
                 
                 {/* Basic Info */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold text-[#A1A1AA] uppercase tracking-widest border-b border-[#1F2023] pb-2">Basic Information</h3>
+                  <h3 className="text-sm font-bold text-gray-500 dark:text-[#A1A1AA] uppercase tracking-widest border-b border-gray-200 dark:border-[#1F2023] pb-2">Basic Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Product Name</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-[#A1A1AA] mb-1">Product Name</label>
                       <input 
                         type="text" 
                         value={formData.name || ""}
                         onChange={(e) => setFormData({...formData, name: e.target.value})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                        className="w-full bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-gray-900 dark:text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Brand</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-[#A1A1AA] mb-1">Brand</label>
                       <input 
                         type="text" 
                         value={formData.brand || ""}
                         onChange={(e) => setFormData({...formData, brand: e.target.value})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                        className="w-full bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-gray-900 dark:text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Category</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-[#A1A1AA] mb-1">Category</label>
                       <input 
                         type="text" 
                         value={formData.category || ""}
                         onChange={(e) => setFormData({...formData, category: e.target.value})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                        className="w-full bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-gray-900 dark:text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Image URL</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-[#A1A1AA] mb-1">Image URL</label>
                       <input 
                         type="text" 
                         value={formData.image_url || ""}
                         onChange={(e) => setFormData({...formData, image_url: e.target.value})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                        className="w-full bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-gray-900 dark:text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                         placeholder="https://..."
                       />
                     </div>
@@ -307,33 +307,33 @@ export default function ProductsPage() {
 
                 {/* Pricing & Inventory */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-bold text-[#A1A1AA] uppercase tracking-widest border-b border-[#1F2023] pb-2">Pricing & Inventory</h3>
+                  <h3 className="text-sm font-bold text-gray-500 dark:text-[#A1A1AA] uppercase tracking-widest border-b border-gray-200 dark:border-[#1F2023] pb-2">Pricing & Inventory</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Selling Price ({"\u20B9"})</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-[#A1A1AA] mb-1">Selling Price ({"\u20B9"})</label>
                       <input 
                         type="number" 
                         value={formData.price || 0}
                         onChange={(e) => setFormData({...formData, price: Number(e.target.value)})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                        className="w-full bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-gray-900 dark:text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Cost Price ({"\u20B9"})</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-[#A1A1AA] mb-1">Cost Price ({"\u20B9"})</label>
                       <input 
                         type="number" 
                         value={formData.cost_price || 0}
                         onChange={(e) => setFormData({...formData, cost_price: Number(e.target.value)})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                        className="w-full bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-gray-900 dark:text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#A1A1AA] mb-1">Stock Quantity</label>
+                      <label className="block text-xs font-medium text-gray-500 dark:text-[#A1A1AA] mb-1">Stock Quantity</label>
                       <input 
                         type="number" 
                         value={formData.stock || 0}
                         onChange={(e) => setFormData({...formData, stock: Number(e.target.value)})}
-                        className="w-full bg-[#0B0B0C] border border-[#1F2023] text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
+                        className="w-full bg-gray-50 dark:bg-[#0B0B0C] border border-gray-200 dark:border-[#1F2023] text-gray-900 dark:text-white rounded-md px-3 py-2 text-sm focus:border-[#C8A96B] outline-none"
                       />
                     </div>
                   </div>
@@ -341,10 +341,10 @@ export default function ProductsPage() {
 
               </div>
 
-              <div className="p-6 border-t border-[#1F2023] bg-[#0B0B0C] flex justify-end gap-3 shrink-0">
+              <div className="p-6 border-t border-gray-200 dark:border-[#1F2023] bg-gray-50 dark:bg-[#0B0B0C] flex justify-end gap-3 shrink-0">
                 <button 
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-white bg-[#1F2023] hover:bg-[#27272A] rounded-md transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-gray-900 dark:text-white bg-gray-100 dark:bg-[#1F2023] hover:bg-[#27272A] rounded-md transition-colors"
                 >
                   Cancel
                 </button>

@@ -49,9 +49,9 @@ const smallCategories = [
     href: "/products#laptops",
   },
   {
-    name: "Desktops",
+    name: "PCs",
     icon: <Monitor className="w-7 h-7" />,
-    href: "/products#desktops",
+    href: "/products#pcs",
   },
   {
     name: "Gaming Setup",

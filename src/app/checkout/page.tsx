@@ -3,9 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useCart } from "@/context/CartContext";
 import { createClient } from "@/lib/supabase/client";
-import { Lock, ShieldCheck, CreditCard, User, Mail, MapPin } from "lucide-react";
+import { Lock, ShieldCheck, CreditCard, User, Mail, MapPin, Navigation } from "lucide-react";
+
+// Dynamically import the map to avoid SSR issues with Leaflet
+const LocationMap = dynamic(() => import("@/components/checkout/LocationMap"), { ssr: false });
 
 export default function CheckoutPage() {
   const { cart, clearCart } = useCart();
@@ -17,6 +21,7 @@ export default function CheckoutPage() {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -83,6 +88,7 @@ export default function CheckoutPage() {
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
+          setCoords({ lat: latitude, lng: longitude });
           const googleApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
           if (googleApiKey) {
@@ -177,8 +183,13 @@ export default function CheckoutPage() {
         throw new Error("Please fill in all details before proceeding.");
       }
 
+
       // Store in session storage for the payment portal to access
-      sessionStorage.setItem("checkoutData", JSON.stringify(formData));
+      sessionStorage.setItem("checkoutData", JSON.stringify({
+        ...formData,
+        latitude: coords?.lat || null,
+        longitude: coords?.lng || null,
+      }));
       
       // Proceed to payment portal
       router.push("/checkout/payment");
@@ -259,8 +270,21 @@ export default function CheckoutPage() {
                   </div>
                 </div>
               </div>
-            </div>
 
+              {/* Live Map showing user's delivery location */}
+              {coords && (
+                <div className="mt-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Navigation className="w-4 h-4 text-[var(--color-gold)]" />
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Your Delivery Location</span>
+                  </div>
+                  <LocationMap lat={coords.lat} lng={coords.lng} address={formData.address} />
+                  <p className="text-xs text-gray-500 mt-2 text-center">
+                    📍 Lat: {coords.lat.toFixed(6)}, Lng: {coords.lng.toFixed(6)}
+                  </p>
+                </div>
+              )}
+            </div>
             <div className="bg-[#1A1A1A] border border-white/10 rounded-sm p-8">
               <h2 className="text-xl font-playfair font-bold text-white mb-6 border-b border-white/5 pb-4 flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-[var(--color-gold)]" /> Payment Details

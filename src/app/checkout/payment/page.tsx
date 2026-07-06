@@ -64,7 +64,9 @@ export default function PaymentPortalPage() {
           total_amount: total,
           status: "Pending", // Or "Paid" if we want to immediately mark it paid. Kept Pending per requirements to show it dynamically.
           delivery_address: `${formData.address}, ${formData.city}, ${formData.pincode}`,
-          payment_method: method === "card" ? "Credit/Debit Card" : "UPI"
+          payment_method: method === "card" ? "Credit/Debit Card" : "UPI",
+          latitude: formData.latitude || null,
+          longitude: formData.longitude || null,
         })
         .select()
         .single();
@@ -131,8 +133,22 @@ export default function PaymentPortalPage() {
           .on(
             "postgres_changes",
             { event: "UPDATE", schema: "public", table: "orders", filter: `id=eq.${order.id}` },
-            (payload) => {
+            async (payload) => {
               if (payload.new.status === "Processing" || payload.new.status === "Paid") {
+                // Send confirmation email
+                await fetch("/api/email", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    type: "order_confirmation",
+                    email: formData.email,
+                    orderId: order.id,
+                    customerName: formData.name,
+                    items: cart,
+                    totalAmount: total
+                  }),
+                }).catch(e => console.error("Failed to send email", e));
+
                 sessionStorage.removeItem("checkoutData");
                 clearCart();
                 supabase.removeChannel(channel);
@@ -142,6 +158,20 @@ export default function PaymentPortalPage() {
           )
           .subscribe();
       } else {
+        // Send confirmation email immediately for card (mock)
+        await fetch("/api/email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "order_confirmation",
+            email: formData.email,
+            orderId: order.id,
+            customerName: formData.name,
+            items: cart,
+            totalAmount: total
+          }),
+        }).catch(e => console.error("Failed to send email", e));
+
         // Direct success for card
         sessionStorage.removeItem("checkoutData");
         clearCart();

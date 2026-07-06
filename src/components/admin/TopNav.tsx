@@ -15,14 +15,14 @@ export default function TopNav() {
 
   return (
     <header className="h-16 bg-[#0B0B0C]/80 backdrop-blur-md border-b border-[#1F2023] flex items-center justify-between px-4 md:px-8 sticky top-0 z-10 shrink-0">
-      
+
       {/* Search */}
       <div className="flex-1 flex items-center">
         <div className="relative w-full max-w-md hidden md:block">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#A1A1AA]" />
-          <input 
-            type="text" 
-            placeholder="Search orders, products, or customers..." 
+          <input
+            type="text"
+            placeholder="Search orders, products, or customers..."
             className="w-full bg-[#111214] border border-[#1F2023] text-sm text-white placeholder:text-[#A1A1AA] rounded-md pl-10 pr-4 py-2 focus:outline-none focus:border-[#C8A96B] transition-colors"
           />
         </div>
@@ -34,14 +34,14 @@ export default function TopNav() {
           <Bell className="w-5 h-5" />
           <span className="absolute top-2 right-2 w-2 h-2 bg-[#EF4444] rounded-full border-2 border-[#0B0B0C]"></span>
         </button>
-        
+
         <button className="w-9 h-9 rounded-full flex items-center justify-center text-[#A1A1AA] hover:bg-[#111214] hover:text-white transition-colors">
           <SunMoon className="w-5 h-5" />
         </button>
 
         <div className="w-px h-6 bg-[#1F2023] mx-2"></div>
 
-        <button 
+        <button
           onClick={handleLogout}
           className="flex items-center gap-2 text-sm font-medium text-[#A1A1AA] hover:text-[#EF4444] transition-colors"
         >

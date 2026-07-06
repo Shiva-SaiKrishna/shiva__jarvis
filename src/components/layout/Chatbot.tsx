@@ -34,7 +34,7 @@ const knowledgeBase = {
   ],
   services: [
     "Laptop Repair",
-    "Desktop Service",
+    "PC Service",
     "Printer Repair",
     "CCTV Installation",
     "Data Recovery",
@@ -139,11 +139,11 @@ export default function Chatbot() {
       return "Protect your electronics with our UPS systems from CyberPower and APC. We have 600VA and 1000VA models available.";
     }
     if (
-      lowInput.includes("desktop") ||
+      lowInput.includes("pc") ||
       lowInput.includes("pc") ||
       lowInput.includes("monitor")
     ) {
-      return "We have professional desktops from Dell (OptiPlex), HP (EliteDesk), and Lenovo (ThinkCentre) in stock.";
+      return "We have professional pcs from Dell (OptiPlex), HP (EliteDesk), and Lenovo (ThinkCentre) in stock.";
     }
     if (
       lowInput.includes("gaming") ||
@@ -179,7 +179,7 @@ export default function Chatbot() {
   const quickActions = [
     { label: "💵 Cash Counters", text: "Show me cash counting machines." },
     { label: "💻 Laptops", text: "What laptops do you have?" },
-    { label: "🖥️ Desktops", text: "Show me desktop computers." },
+    { label: "🖥️ PCs", text: "Show me pc computers." },
     { label: "🎮 Gaming Setup", text: "I'm looking for gaming laptops." },
     { label: "📸 CCTV Cameras", text: "Do you have security cameras?" },
     { label: "🔋 UPS Backups", text: "I need power backup for my PC." },

@@ -12,23 +12,31 @@ export default async function GamingLandingPage() {
     .from("products")
     .select("*")
     .ilike("category", "%Gaming%")
-    .order("created_at", { ascending: false })
-    .limit(3);
+    .order("created_at", { ascending: false });
 
   if (error) {
     console.error("Error fetching setups:", error);
   }
 
   /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-  const featuredSetups: GamingSetup[] = setups ? setups.map((s: any) => {
+  const allSetups: GamingSetup[] = setups ? setups.map((s: any) => {
     // Generate an image based on the name if not present in DB
     let img = "/images/gaming_hero_bg.png"; // Default
     const lower = s.name.toLowerCase();
-    if (lower.includes("alienware")) img = "/images/pcs/pc_alienware.png";
-    else if (lower.includes("rog")) img = "/images/pcs/pc_rog.png";
-    else if (lower.includes("corsair")) img = "/images/pcs/pc_corsair.png";
-    else if (lower.includes("msi")) img = "/images/pcs/pc_msi.png";
-    else if (lower.includes("nzxt")) img = "/images/pcs/pc_nzxt.png";
+    if (lower.includes("alienware m18")) img = "/images/pcs/premium_laptop_alienware.png";
+    else if (lower.includes("alienware")) img = "/images/pcs/real_alienware.png";
+    else if (lower.includes("rog zephyrus")) img = "/images/pcs/premium_laptop_rog.png";
+    else if (lower.includes("rog")) img = "/images/pcs/real_rog.png";
+    else if (lower.includes("razer blade")) img = "/images/pcs/premium_laptop_razer.png";
+    else if (lower.includes("msi titan")) img = "/images/pcs/premium_laptop_msi.png";
+    else if (lower.includes("legion")) img = "/images/pcs/premium_laptop_legion.png";
+    else if (lower.includes("corsair")) img = "/images/pcs/real_corsair.png";
+    else if (lower.includes("nzxt")) img = "/images/pcs/real_nzxt.png";
+    else if (lower.includes("lenovo")) img = "/images/pcs/laptop_lenovo.png";
+    else if (lower.includes("asus") || lower.includes("tuf")) img = "/images/pcs/laptop_asus.png";
+    else if (lower.includes("acer") || lower.includes("nitro")) img = "/images/pcs/laptop_acer.png";
+    else if (lower.includes("hp") || lower.includes("victus")) img = "/images/pcs/laptop_hp.png";
+    else if (lower.includes("msi gf63") || lower.includes("thin")) img = "/images/pcs/laptop_msi_laptop.png";
     
     return {
       id: s.id,
@@ -49,6 +57,9 @@ export default async function GamingLandingPage() {
       updatedAt: s.created_at
     };
   }) : [];
+
+  const featuredSetups = allSetups.filter(s => s.basePrice >= 100000);
+  const budgetSetups = allSetups.filter(s => s.basePrice < 100000);
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -108,7 +119,7 @@ export default async function GamingLandingPage() {
                 Featured <span className="text-[var(--color-alienware-cyan)]">Ecosystems</span>
               </h2>
               <p className="text-gray-400 max-w-2xl mx-auto">
-                Discover our meticulously crafted gaming setups, tested for optimal compatibility, airflow, and maximum FPS.
+                Discover our meticulously crafted premium gaming setups, delivering maximum FPS and uncompromised performance.
               </p>
             </div>
 
@@ -119,6 +130,32 @@ export default async function GamingLandingPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {featuredSetups.map((setup) => (
+                  <SetupCard3D key={setup.id} setup={setup} />
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Budget Friendly Section */}
+          <section id="budget-setups" className="pt-32 px-6 max-w-7xl mx-auto relative z-10">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-[#4ade80] to-transparent opacity-20" />
+            
+            <div className="text-center mb-16">
+              <h2 className="text-3xl md:text-5xl font-bold text-white font-orbitron uppercase tracking-widest mb-4">
+                Budget <span className="text-[#4ade80]">Friendly</span>
+              </h2>
+              <p className="text-gray-400 max-w-2xl mx-auto">
+                High-performance gaming laptops and setups under ₹1,00,000. Perfect for competitive gaming without breaking the bank.
+              </p>
+            </div>
+
+            {budgetSetups.length === 0 ? (
+              <div className="text-center text-gray-400 py-12">
+                No budget ecosystems available right now. Check back soon!
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {budgetSetups.map((setup) => (
                   <SetupCard3D key={setup.id} setup={setup} />
                 ))}
               </div>

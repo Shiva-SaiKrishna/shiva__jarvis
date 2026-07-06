@@ -188,14 +188,14 @@ export default function ProductClient({ product, relatedProducts, bgImage }: Pro
 
             {/* Trust Features */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="flex items-center gap-4 p-4 bg-[#1A1A1A] border border-white/5 rounded-sm">
+              <div className="flex items-center gap-4 p-4 bg-[#1A1A1A] hover:bg-[#222222] border border-white/5 hover:border-[var(--color-gold)]/30 rounded-sm transition-all duration-300">
                 <ShieldCheck className="w-8 h-8 text-[var(--color-gold)]" />
                 <div>
                   <div className="text-xs font-inter font-bold uppercase tracking-widest text-white mb-1">Authentic Product</div>
                   <div className="text-xs font-source-sans text-gray-400">100% Genuine Guarantee</div>
                 </div>
               </div>
-              <div className="flex items-center gap-4 p-4 bg-[#1A1A1A] border border-white/5 rounded-sm">
+              <div className="flex items-center gap-4 p-4 bg-[#1A1A1A] hover:bg-[#222222] border border-white/5 hover:border-[var(--color-gold)]/30 rounded-sm transition-all duration-300">
                 <Truck className="w-8 h-8 text-[var(--color-gold)]" />
                 <div>
                   <div className="text-xs font-inter font-bold uppercase tracking-widest text-white mb-1">Secure Shipping</div>

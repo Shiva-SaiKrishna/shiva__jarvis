@@ -124,12 +124,7 @@ export default function Navbar() {
           label: c, 
           count: categoryCounts[c],
           href: c === "Gaming Setups" ? "/gaming" : `/products?category=${encodeURIComponent(c)}` 
-        })),
-        {
-          label: "3D Gaming Ecosystems",
-          href: "/gaming",
-          count: undefined
-        }
+        }))
       ]
     },
     { label: "Services", href: "/services" },
@@ -189,7 +184,7 @@ export default function Navbar() {
               </div>
             </Link>
 
-            {/* Desktop Nav */}
+            {/* PC Nav */}
             <nav className="hidden md:flex items-center gap-8">
               {navLinks.map((link) => (
                 <div key={link.label} className="relative group">
@@ -210,7 +205,7 @@ export default function Navbar() {
                           >
                             <span>{sub.label}</span>
                             {sub.count !== undefined && (
-                              <span className="text-[10px] text-white/90 bg-white/10 px-1.5 py-0.5 rounded-sm tabular-nums">
+                              <span suppressHydrationWarning className="text-[10px] text-white/90 bg-white/10 px-1.5 py-0.5 rounded-sm tabular-nums">
                                 {sub.count}
                               </span>
                             )}

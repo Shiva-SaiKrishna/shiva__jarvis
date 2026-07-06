@@ -196,8 +196,9 @@ export function adaptOrder(rawOrder: RawOrder, dbProducts?: any[]): Order {
   if (rawOrder.customers?.name) customerName = rawOrder.customers.name;
   if (rawOrder.customers?.phone) phone = rawOrder.customers.phone;
 
-  // Use the actual status from the database, fallback to Pending
-  let status: Order["orderStatus"] = (rawOrder.status as Order["orderStatus"]) || "Pending";
+  // Use the actual status from the database, normalize capitalization
+  let rawStatus = rawOrder.status || "Pending";
+  let status: Order["orderStatus"] = (rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1).toLowerCase()) as Order["orderStatus"];
 
   return {
     id: rawOrder.id,
@@ -225,6 +226,8 @@ export function adaptOrder(rawOrder: RawOrder, dbProducts?: any[]): Order {
       city: "Nizamabad", // Defaulting based on store location
       state: "Telangana",
       pincode: "503003",
+      latitude: (rawOrder as any).latitude || null,
+      longitude: (rawOrder as any).longitude || null,
     },
     orderStatus: status,
     createdAt: rawOrder.created_at,

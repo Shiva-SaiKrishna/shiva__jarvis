@@ -38,27 +38,34 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   }
 
   const price = typeof product.price === 'string' ? product.price : `₹${(product.price as any)?.toLocaleString("en-IN")}`;
+  const brand = product.brand || "Premium";
+  const category = product.category || "Product";
 
   return {
-    title: `${product.name} | Srinivasa Computers`,
-    description: (product as any).description || `Buy ${product.name} at Srinivasa Computers for ${price}. High-performance ${product.category}.`,
+    title: `Buy ${product.name} ${price !== "Call for Price" ? `at ${price}` : ""} - Best ${category} in Nizamabad`,
+    description: (product as any).description || `Buy ${product.name} by ${brand} at Srinivasa Computers Nizamabad for ${price}. Best ${category} with genuine warranty, free delivery & expert support. Shop the best ${brand} ${category} online.`,
+    keywords: [
+      product.name, `${product.name} price`, `buy ${product.name}`, `${product.name} review`,
+      `best ${category}`, `best ${category} Nizamabad`, `${brand} ${category} price`,
+      `buy ${category} online`, `${category} Nizamabad`, "Srinivasa Computers",
+    ],
     openGraph: {
-      title: `${product.name} | Srinivasa Computers`,
-      description: (product as any).description || `Buy ${product.name} at Srinivasa Computers.`,
+      title: `${product.name} - ${price} | Srinivasa Computers`,
+      description: `Buy ${product.name} by ${brand} for ${price}. Best ${category} with genuine warranty at Srinivasa Computers Nizamabad.`,
       images: [
         {
           url: (product as any).images?.[0] || product.image || "/ease-1000.png",
           width: 800,
           height: 600,
-          alt: product.name,
+          alt: `${product.name} - Buy at Srinivasa Computers`,
         }
       ],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: product.name,
-      description: `Get the ${product.name} for ${price}`,
+      title: `${product.name} - ${price} | Srinivasa Computers`,
+      description: `Buy the ${product.name} by ${brand} for ${price}. Best deal at Srinivasa Computers Nizamabad.`,
       images: [(product as any).images?.[0] || product.image || "/ease-1000.png"],
     }
   };
@@ -68,7 +75,7 @@ const getBackgroundImage = (category: string | undefined) => {
   switch (category) {
     case "Currency Counters": return "/images/bg-currency-counters.png";
     case "Laptops": return "/images/bg-laptops.png";
-    case "Desktops": return "/images/bg-desktops.png";
+    case "PCs": return "/images/bg-pcs.png";
     case "CCTV": return "/images/bg-cctv.png";
     case "Accessories": return "/images/bg-accessories.png";
     case "Printers": return "/images/bg-printers.png";

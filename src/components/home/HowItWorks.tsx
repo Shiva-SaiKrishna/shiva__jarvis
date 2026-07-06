@@ -51,7 +51,7 @@ export default function HowItWorks() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 relative">
-          {/* Connecting Line (Desktop) */}
+          {/* Connecting Line (PC) */}
           <div className="hidden md:block absolute top-24 left-1/4 right-1/4 h-1 bg-gradient-to-r from-blue-100 via-indigo-100 to-emerald-100 -z-10" />
 
           {steps.map((step, i) => (

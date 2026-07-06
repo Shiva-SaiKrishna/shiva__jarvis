@@ -39,6 +39,8 @@ export interface Order {
     state: string;
     pincode: string;
     trackingId?: string;
+    latitude?: number | null;
+    longitude?: number | null;
   };
 
   orderStatus:

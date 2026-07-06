@@ -13,7 +13,7 @@ import { motion } from "framer-motion";
 
 const categories = [
   { name: "Laptops", icon: Laptop, href: "/products#laptops" },
-  { name: "Desktops", icon: Monitor, href: "/products#desktops" },
+  { name: "PCs", icon: Monitor, href: "/products#pcs" },
   { name: "Printers", icon: Printer, href: "/products#printers" },
   { name: "Money Counters", icon: IndianRupee, href: "/products#cash-counters" },
   { name: "CCTV", icon: Camera, href: "/products#cctv-cameras" },

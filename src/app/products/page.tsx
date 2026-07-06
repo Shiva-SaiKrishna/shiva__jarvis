@@ -150,7 +150,7 @@ function ProductsContent() {
     switch (category) {
       case "Currency Counters": return "/images/bg-currency-counters.png";
       case "Laptops": return "/images/bg-laptops.png";
-      case "Desktops": return "/images/bg-desktops.png";
+      case "PCs": return "/images/bg-pcs.png";
       case "CCTV": return "/images/bg-cctv.png";
       case "Accessories": return "/images/bg-accessories.png";
       case "Printers": return "/images/bg-printers.png";
@@ -165,10 +165,10 @@ function ProductsContent() {
       {bgImage ? (
         <>
           <div 
-            className="fixed inset-0 w-full h-full z-0 bg-cover bg-center opacity-30 pointer-events-none"
+            className={`fixed inset-0 w-full h-full z-0 bg-cover bg-center pointer-events-none ${selectedCategories[0] === 'PCs' ? 'opacity-60 brightness-125' : 'opacity-30'}`}
             style={{ backgroundImage: `url('${bgImage}')` }}
           />
-          <div className="fixed inset-0 w-full h-full z-0 bg-black/40 pointer-events-none" />
+          <div className={`fixed inset-0 w-full h-full z-0 pointer-events-none ${selectedCategories[0] === 'PCs' ? 'bg-black/30' : 'bg-black/40'}`} />
         </>
       ) : (
         <div className="absolute top-0 left-0 w-full h-[300px] bg-gradient-to-b from-[#1A1A1A] to-transparent pointer-events-none z-0 transition-opacity duration-1000"></div>

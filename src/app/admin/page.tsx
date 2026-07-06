@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -94,7 +94,7 @@ export default function EnterpriseDashboard() {
 
   const mockCategoryData = [
     { name: "Laptops", value: 45 },
-    { name: "Desktops", value: 25 },
+    { name: "PCs", value: 25 },
     { name: "Components", value: 20 },
     { name: "Accessories", value: 10 },
   ];

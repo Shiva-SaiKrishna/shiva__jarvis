@@ -5,12 +5,12 @@ import { motion } from "framer-motion";
 import { Calculator, Laptop, Monitor, Cctv, Headphones, Printer } from "lucide-react";
 
 const categories = [
-  { id: "currency-counters", name: "Currency Counters", urlParam: "Currency Counters", icon: Calculator, description: "Precision enterprise cash counting.", bgImage: "/cat_cash.png", color: "from-emerald-500/20 to-emerald-900/5" },
-  { id: "laptops", name: "Laptops", urlParam: "Laptops", icon: Laptop, description: "Elegance meets enterprise mobility.", bgImage: "/cat_laptops.png", color: "from-blue-500/20 to-blue-900/5" },
-  { id: "desktops", name: "Desktops", urlParam: "Desktops", icon: Monitor, description: "Raw power for intensive tasks.", bgImage: "/dell_optiplex.png", color: "from-purple-500/20 to-purple-900/5" },
-  { id: "cctv", name: "CCTV", urlParam: "CCTV", icon: Cctv, description: "Seamless, secure surveillance.", bgImage: "/cat_cctv.png", color: "from-red-500/20 to-red-900/5" },
-  { id: "printers", name: "Printers", urlParam: "Printers", icon: Printer, description: "High-volume printing solutions.", bgImage: "/hp_laserjet_m126nw.png", color: "from-gray-400/20 to-gray-800/5" },
-  { id: "accessories", name: "Accessories", urlParam: "Accessories", icon: Headphones, description: "Enhance your digital experience.", bgImage: "/cat_ups.png", color: "from-amber-500/20 to-amber-900/5" },
+  { id: "currency-counters", name: "Currency Counters", urlParam: "Currency Counters", icon: Calculator, description: "Precision enterprise cash counting.", bgImage: "/cat_cash.png", color: "from-emerald-500/20 to-emerald-900/5", overlay: "bg-black/60 group-hover:bg-black/40" },
+  { id: "laptops", name: "Laptops", urlParam: "Laptops", icon: Laptop, description: "Elegance meets enterprise mobility.", bgImage: "/cat_laptops.png", color: "from-blue-500/20 to-blue-900/5", overlay: "bg-black/60 group-hover:bg-black/40" },
+  { id: "pcs", name: "PCs", urlParam: "PCs", icon: Monitor, description: "Raw power for intensive tasks.", bgImage: "/images/bg-pcs.png", color: "from-purple-500/20 to-purple-900/5", overlay: "bg-black/60 group-hover:bg-black/40" },
+  { id: "cctv", name: "CCTV", urlParam: "CCTV", icon: Cctv, description: "Seamless, secure surveillance.", bgImage: "/cat_cctv.png", color: "from-red-500/20 to-red-900/5", overlay: "bg-black/60 group-hover:bg-black/40" },
+  { id: "printers", name: "Printers", urlParam: "Printers", icon: Printer, description: "High-volume printing solutions.", bgImage: "/hp_laserjet_m126nw.png", color: "from-gray-400/20 to-gray-800/5", overlay: "bg-black/60 group-hover:bg-black/40" },
+  { id: "accessories", name: "Accessories", urlParam: "Accessories", icon: Headphones, description: "Enhance your digital experience.", bgImage: "/cat_ups.png", color: "from-amber-500/20 to-amber-900/5", overlay: "bg-black/60 group-hover:bg-black/40" },
 ];
 
 export default function Section5Categories() {
@@ -69,16 +69,24 @@ export default function Section5Categories() {
                   href={`/products?category=${encodeURIComponent(category.urlParam)}`}
                   className="group block relative p-8 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-xl hover:border-[var(--color-gold)] transition-all duration-500 overflow-hidden h-[280px]"
                 >
+                  {/* Real Background Image */}
+                  <div
+                    className={`absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 scale-100 group-hover:scale-110`}
+                    style={{ backgroundImage: `url('${category.bgImage}')` }}
+                  />
+                  {/* Dark overlay so text stays readable — brightness controlled per category */}
+                  <div className={`absolute inset-0 z-0 ${category.overlay} transition-colors duration-500`} />
+
                   {/* Glowing background gradient */}
-                  <div className={`absolute top-0 right-0 w-64 h-64 bg-gradient-to-br ${category.color} rounded-full blur-3xl opacity-40 group-hover:opacity-80 transition-opacity duration-700 -mr-10 -mt-10 z-0 pointer-events-none`} />
+                  <div className={`absolute top-0 right-0 w-64 h-64 bg-gradient-to-br ${category.color} rounded-full blur-3xl opacity-30 group-hover:opacity-60 transition-opacity duration-700 -mr-10 -mt-10 z-10 pointer-events-none`} />
 
                   {/* Massive Background Vector Icon */}
-                  <div className="absolute -bottom-12 -right-12 z-0 pointer-events-none">
+                  <div className="absolute -bottom-12 -right-12 z-10 pointer-events-none">
                     <Icon className="w-64 h-64 text-white/5 group-hover:text-[var(--color-gold)]/10 group-hover:scale-110 group-hover:-rotate-12 transition-all duration-700" />
                   </div>
                   
                   {/* Subtle glass effect highlight on hover */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-0 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 pointer-events-none" />
                   
                   <div className="relative z-20 h-full flex flex-col justify-between max-w-[65%]">
                     <div>

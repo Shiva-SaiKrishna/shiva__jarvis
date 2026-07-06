@@ -19,7 +19,7 @@ export default function ServicesPage() {
   const services = [
     {
       id: "laptop",
-      title: "Laptop & Desktop Repair",
+      title: "Laptop & PC Repair",
       desc: "Component-level repairs, screen replacements, SSD upgrades, and OS troubleshooting for all major brands including HP, Dell, and Lenovo.",
       icon: Laptop,
       features: ["Chip-level Diagnostics", "Genuine OEM Parts", "Same Day Service"]

@@ -24,9 +24,6 @@ const SIDEBAR_ITEMS = [
   { icon: Archive, label: "Inventory", href: "/admin/inventory" },
   { icon: Package, label: "Gaming Setups", href: "/admin/gaming-setups" },
   { icon: BarChart3, label: "Analytics", href: "/admin/analytics" },
-  { icon: LayoutDashboard, label: "Reports", href: "/admin/reports" },
-  { icon: Users, label: "Support", href: "/admin/support" },
-  { icon: Settings, label: "Settings", href: "/admin/settings" },
 ];
 
 export default function Sidebar() {
